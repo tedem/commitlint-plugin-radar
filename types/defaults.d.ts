@@ -1,0 +1,26 @@
+import type { CodeKind, FilePatterns, Pattern } from './index.js';
+
+export const FILES: FilePatterns;
+export const COMMENT: RegExp;
+export const VERBS: string[];
+export const SUBJECTS: string[];
+export const FIRST_COMMIT: string[];
+export const NAMES: string[];
+export const ALIASES: Record<string, string>;
+export const EXTENSIONS: string[];
+export const DOTFILES: string[];
+export const CODE_KINDS: Record<CodeKind, RegExp>;
+export const CODE: RegExp[];
+export const FILE_NAMES: Record<string, string>;
+export const VERB_TYPES: Record<string, string>;
+export const FREE_TYPES: string[];
+export const SECOND_VERBS: string[];
+export const MANIFESTS: string[];
+export const ORIGINS: Pattern[];
+export const UPSTREAM: Pattern[];
+export const VERSION_VERBS: { verb: string; instead: string[] };
+export const AGENTS: RegExp[];
+export const ARTICLES: string[];
+export const BRITISH: RegExp[];
+export const AMERICAN: Record<string, string>;
+export const PAST: Record<string, string>;
