@@ -199,7 +199,7 @@ A kind is a list of globs (a leading `!` excludes) or regular expressions, match
 | -------- | ----------------------------------------------------------------------------------------------------------------------- |
 | `app`    | `{app,bootstrap,config,database,lang,resources,routes}/**`                                                              |
 | `tests`  | `tests/**`, `**/*.test.{js,jsx,ts,tsx,mjs,cjs}`, `phpunit.xml`, `phpunit.xml.dist`, `vitest.config.*`, `vitest.workspace.*`, `playwright.config.*`, `jest.config.*` |
-| `docs`   | `**/*.md`                                                                                                               |
+| `docs`   | `**/*.md`, `.github/assets/**`                                                                                          |
 | `build`  | `composer.{json,lock}`, `package.json`, the npm, pnpm, Yarn and Bun lockfiles, `vite.config.*`, `webpack.config.*`, `tsconfig.json`, `tsconfig.*.json`, `Dockerfile` |
 | `ci`     | `deploy/**`, `public/.htaccess`, `.github/workflows/**`, `app/Console/Commands/**/*Deploy*.php`, `tests/**/*Deploy*Test.php` |
 | `server` | `deploy/**`, `!deploy/**/*.md`, `public/.htaccess`                                                                      |

@@ -18,8 +18,8 @@ export const FILES = {
     '{vitest,playwright,jest}.config.{js,ts,mjs,mts,cjs,cts}',
     'vitest.workspace.{js,ts,mjs,mts,json}',
   ],
-  // Documentation: Markdown anywhere.
-  docs: ['**/*.md'],
+  // Documentation: Markdown anywhere, and the pictures it shows.
+  docs: ['**/*.md', '.github/assets/**'],
   // How the app is built, and its dependencies.
   build: [
     'composer.{json,lock}',

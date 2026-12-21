@@ -55,6 +55,15 @@ describe('typeProblem', () => {
     );
   });
 
+  it('counts pictures of README as docs', () => {
+    const picture = change('.github/assets/banner.png');
+
+    expect(typeProblem('docs', [change('README.md'), picture])).toBeNull();
+    expect(typeProblem('docs', [picture])).toBeNull();
+    expect(typeProblem('feat', [picture])).toContain('(these fit: docs, chore)');
+    expect(typeProblem('docs', [change('public/images/banner.png')])).toContain('public/images/banner.png');
+  });
+
   it('keeps server config out of docs', () => {
     expect(typeProblem('docs', [change('deploy/nginx.conf'), change('deploy/php-fpm.conf')])).toContain(
       'deploy/nginx.conf',
