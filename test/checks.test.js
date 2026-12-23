@@ -8,6 +8,7 @@ import {
   commaProblem,
   creditProblem,
   firstProblem,
+  isRelease,
   matchProblem,
   nameProblem,
   originProblem,
@@ -550,6 +551,34 @@ describe('web addresses in nameProblem', () => {
     expect(nameProblem('Use https here.')).toContain('"HTTPS"');
     expect(nameProblem('See https://github.com on github.')).toContain('"GitHub"');
     expect(nameProblem('See `https://example.com` on github.')).toContain('"GitHub"');
+  });
+});
+
+describe('the number of a pull request behind the header', () => {
+  it('changes nothing for a release', () => {
+    for (const version of ['1.4.0', 'v1.4.0', '1.5.0-beta.1']) {
+      expect(isRelease(`release ${version} (#12)`), version).toBe(true);
+    }
+
+    for (const subject of ['release lock (#12)', 'release 1.4.0 #12', 'release 1.4.0 (12)', 'release 1.4.0 (#12) now']) {
+      expect(isRelease(subject), subject).toBe(false);
+    }
+
+    expect(releaseProblem('build', 'release 1.4.0 (#12)')).toContain('"chore: release 1.4.0 (#12)"');
+    expect(matchProblem('release 1.5.0-beta.1 (#12)', ['1.5.0-beta.1'])).toBeNull();
+    expect(matchProblem('release 1.4.0 (#12)', ['1.3.0'])).toContain('releases 1.4.0, but');
+    expect(plainProblem('release v1.4.0 (#12)')).toContain('"1.4.0", not "v1.4.0"');
+  });
+
+  it('changes nothing for the other rules', () => {
+    expect(versionProblem('build', 'update dependencies (#12)')).toContain('"build: bump dependencies (#12)"');
+    expect(versionProblem('build', 'bump dependencies (#12)')).toBeNull();
+    expect(firstProblem('chore: init (#12)')).toBeNull();
+    expect(verbProblem('initial commit (#12)')).toBeNull();
+    expect(verbProblem('dark theme (#12)')).not.toBeNull();
+    expect(revertProblem('revert', 'revert: add header (#12)\n\nRefs: 76a0823')).toBeNull();
+    expect(pairProblem('fix', 'fix login (#12)')).toBeNull();
+    expect(pairProblem('feat', 'fix login (#12)')).not.toBeNull();
   });
 });
 

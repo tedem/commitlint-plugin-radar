@@ -55,6 +55,16 @@ export const prose = (text, ignore = []) => {
   return ignore.length > 0 ? plain.replace(new RegExp(left(ignore), 'gi'), '') : plain;
 };
 
+/** The number GitHub adds to the header on a squash merge. */
+const MERGED = / \(#\d+\)$/;
+
+/**
+ * Returns a header or subject as it was written, without the "(#12)" of a squash merge.
+ *
+ * @param {string} text
+ */
+const written = (text) => text.replace(MERGED, '');
+
 /** The types `type-fits-files` judges, in the order it suggests them. */
 const JUDGED = ['feat', 'fix', 'refactor', 'perf', 'docs', 'test', 'build', 'ci', 'chore'];
 
@@ -204,7 +214,9 @@ function imperative(word, verbs) {
  * @returns {string | null}
  */
 export function verbProblem(subject, options = {}) {
-  if ((options.subjects ?? defaults.SUBJECTS).includes(subject) || ignored(subject, options.ignore)) {
+  const subjects = options.subjects ?? defaults.SUBJECTS;
+
+  if (subjects.includes(subject) || subjects.includes(written(subject)) || ignored(subject, options.ignore)) {
     return null;
   }
 
@@ -583,11 +595,12 @@ export function breakingProblem(header, raw, options = {}) {
 }
 
 /**
- * Whether the subject is that of a release commit: "release 1.4.0".
+ * Tells whether the subject is that of a release commit: "release 1.4.0", or "release 1.4.0 (#12)"
+ * after a squash merge.
  *
  * @param {string} subject
  */
-export const isRelease = (subject) => /^release v?\d+\.\d+(\.\d+)?([-+][\w.+-]+)?$/i.test(subject);
+export const isRelease = (subject) => /^release v?\d+\.\d+(\.\d+)?([-+][\w.+-]+)?$/i.test(written(subject));
 
 /**
  * Why the first commit of a repository is not named the way it should be, or null.
@@ -599,7 +612,10 @@ export const isRelease = (subject) => /^release v?\d+\.\d+(\.\d+)?([-+][\w.+-]+)
 export function firstProblem(header, options = {}) {
   const headers = options.headers ?? defaults.FIRST_COMMIT;
 
-  return headers.length === 0 || headers.includes(header) || ignored(header, options.ignore)
+  return headers.length === 0 ||
+    headers.includes(header) ||
+    headers.includes(written(header)) ||
+    ignored(header, options.ignore)
     ? null
     : `name the first commit of a repository ${headers.map((name) => `"${name}"`).join(' or ')}, not "${header}"`;
 }
@@ -629,7 +645,7 @@ export function plainProblem(subject, options = {}) {
  * @returns {string | null}
  */
 export function matchProblem(subject, versions, options = {}) {
-  const version = isRelease(subject) ? subject.replace(/^release v?/i, '') : null;
+  const version = isRelease(subject) ? written(subject).replace(/^release v?/i, '') : null;
 
   return version === null || versions.length === 0 || versions.includes(version) || ignored(subject, options.ignore)
     ? null
@@ -703,7 +719,7 @@ export function versionProblem(type, subject, options = {}) {
   const verb = options.verb ?? defaults.VERSION_VERBS.verb;
   const instead = options.instead ?? defaults.VERSION_VERBS.instead;
   const first = subject.split(/\s+/)[0] ?? '';
-  const version = /\sto\s+`?[\^~]?v?\d/i.test(subject) || /\b(dependency|dependencies|deps|packages?)$/i.test(subject);
+  const version = /\sto\s+`?[\^~]?v?\d/i.test(subject) || /\b(dependency|dependencies|deps|packages?)$/i.test(written(subject));
 
   return type === 'build' && version && first !== verb && instead.includes(first) && !ignored(subject, options.ignore)
     ? `start a new version with "${verb}", not "${first}": "${type}: ${subject.replace(first, verb)}"`

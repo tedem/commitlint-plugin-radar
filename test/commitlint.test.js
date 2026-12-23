@@ -280,6 +280,25 @@ describe('the presets', () => {
     }
   });
 
+  it('take a release with the number of its pull request for a release', async () => {
+    for (const version of ['1.4.0', '1.5.0-beta.1']) {
+      write('app/Models/Post.php', `${version}\n`);
+      write('package.json', `{"version": "${version}"}\n`);
+      git('add', '.');
+
+      for (const preset of [config, strict]) {
+        expect(await errors(`chore: release ${version} (#12)`, preset)).toEqual([]);
+        expect(await errors(`chore(ui): release ${version} (#12)`, preset)).toEqual([]);
+      }
+
+      expect(await errors('chore: release 1.6.0 (#12)', strict)).toEqual(['release-matches-version']);
+      expect(await errors(`build: release ${version} (#12)`, strict)).toEqual(['release-type']);
+      expect(await errors(`build: release ${version} (#12)`, config)).toEqual([]);
+    }
+
+    expect(await errors('chore: rename post (#12)', config)).toEqual(['type-fits-files']);
+  });
+
   it('let every rule of the plugin be turned off', async () => {
     const off = Object.fromEntries(Object.keys(rules).map((rule) => [rule, [0]]));
     write('README.md', 'changed\n');

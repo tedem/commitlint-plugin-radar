@@ -247,7 +247,7 @@ done
 
 A merge is judged by what it brings to its first parent, and a rename as a deleted and an added file.
 
-The first commit of a repository passes whatever its type: it adds everything, so no type fits its files (`chore: init` and `feat: initial commit` both pass). With `COMMIT_REF`, so does a commit without a parent. A release commit (`release 1.4.0`) is not judged either, since the version may be written in the code. Outside a repository, or with no changes at all, the rule passes too: there is nothing to judge. Without `COMMIT_REF`, it also passes when commitlint lints old commits (`--from`), since it judges the files staged now, not those of the commit; turn it off there if your CI lints a range, or check each commit with `COMMIT_REF` as above.
+The first commit of a repository passes whatever its type: it adds everything, so no type fits its files (`chore: init` and `feat: initial commit` both pass). With `COMMIT_REF`, so does a commit without a parent. A release commit (`release 1.4.0`, or `release 1.4.0 (#12)` after a squash merge) is not judged either, since the version may be written in the code. Outside a repository, or with no changes at all, the rule passes too: there is nothing to judge. Without `COMMIT_REF`, it also passes when commitlint lints old commits (`--from`), since it judges the files staged now, not those of the commit; turn it off there if your CI lints a range, or check each commit with `COMMIT_REF` as above.
 
 ### `subject-starts-with-verb`
 
@@ -487,7 +487,7 @@ Options:
 | --- | --- |
 | `build: release 1.4.0` | `chore: release 1.4.0` |
 
-A release commit is one whose subject is "release" and a version, so `fix: release lock after timeout` is left alone.
+A release commit is one whose subject is "release" and a version, so `fix: release lock after timeout` is left alone. The `(#12)` that GitHub adds on a squash merge may follow it.
 
 Options:
 
