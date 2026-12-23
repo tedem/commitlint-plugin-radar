@@ -1,4 +1,4 @@
-// The packages read from the files of each package manager.
+// These tests read packages and versions from the files of each package manager.
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { packageNames, packagesIn, projectVersions, versionIn } from '../src/index.js';
 
 describe('packagesIn', () => {
-  it('reads npm, pnpm, Yarn and Bun', () => {
+  it('reads npm, pnpm, Yarn, and Bun', () => {
     const text = JSON.stringify({
       name: '@me/site',
       dependencies: { vite: '^7.1.0' },
@@ -92,7 +92,7 @@ version = "4"
     expect(packagesIn('Cargo.toml', text)).toEqual(['serde', 'tokio-util', 'insta', 'nix', 'clap']);
   });
 
-  it('reads Bundler, Go, Dart and Mix', () => {
+  it('reads Bundler, Go, Dart, and Mix', () => {
     expect(packagesIn('Gemfile', "source 'https://rubygems.org'\ngem 'rails', '~> 8.0'\n  gem \"rspec-rails\"\n")).toEqual([
       'rails',
       'rspec-rails',
@@ -115,7 +115,7 @@ version = "4"
     ]);
   });
 
-  it('finds nothing in a broken file, or one it does not know', () => {
+  it("finds nothing in a broken file, or one it doesn't know", () => {
     expect(packagesIn('package.json', '{"dependencies": ')).toEqual([]);
     expect(packagesIn('package.json', 'null')).toEqual([]);
     expect(packagesIn('notes.txt', 'vite')).toEqual([]);

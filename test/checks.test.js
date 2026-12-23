@@ -47,7 +47,7 @@ describe('typeProblem', () => {
     expect(typeProblem('refactor', [change('tests/Pest.php')])).toBeNull();
   });
 
-  it('counts deploy commands, their helpers and their tests as ci', () => {
+  it('counts deploy commands, their helpers, and their tests as ci', () => {
     const deploy = [
       change('app/Console/Commands/DeployUpdateCommand.php'),
       change('app/Console/Commands/Concerns/RunsDeploySteps.php'),
@@ -86,7 +86,7 @@ describe('typeProblem', () => {
     expect(typeProblem('docs', [change('deploy/.env.production.example')])).toContain('deploy/.env.production.example');
   });
 
-  it('does not take a file without a diff for comments', () => {
+  it("doesn't take a file without a diff for comments", () => {
     expect(typeProblem('docs', [change('deploy/nginx.conf', '')])).toContain('deploy/nginx.conf');
     expect(typeProblem('docs', [change('app/Support/Sitemap.php', '')])).toContain('app/Support/Sitemap.php');
     expect(typeProblem('docs', [change('deploy/README.md', '')])).toBeNull();
@@ -122,7 +122,7 @@ describe('typeProblem', () => {
     );
   });
 
-  it('names the files a type cannot change', () => {
+  it("names the files a type can't change", () => {
     expect(typeProblem('chore', [change('config/database.php')])).toContain('config/database.php');
     expect(typeProblem('docs', [change('resources/js/lib/changelog.ts')])).toContain('resources/js/lib/changelog.ts');
     expect(
@@ -138,19 +138,19 @@ describe('typeProblem', () => {
     expect(typeProblem('build', files)).toContain('build is for dependencies and build tooling only, but this commit changes: a.php, b.php, c.php, ... (');
   });
 
-  it('keeps feat, fix and perf to what the app does', () => {
+  it('keeps feat, fix, and perf to what the app does', () => {
     expect(typeProblem('fix', [change('README.md')])).toContain('these fit: ');
     expect(typeProblem('refactor', [change('commitlint.config.js')])).toContain('these fit: ');
   });
 
-  it('says nothing without files to judge, or for types it does not know', () => {
+  it('says nothing without files to judge, or for unknown types', () => {
     expect(typeProblem('docs', [])).toBeNull();
     expect(typeProblem('style', [change('app/Models/Post.php')])).toBeNull();
     expect(typeProblem('revert', [change('README.md')])).toBeNull();
   });
 
   describe('options', () => {
-    // A TypeScript library: its code in src/, tests beside it.
+    // A TypeScript library has its code in `src/` and its tests beside it.
     /** @type {import('../types/index.js').TypeFitsFilesOptions} */
     const library = {
       app: ['src/**', '!src/**/*.test.ts'],
@@ -220,13 +220,13 @@ describe('verbProblem', () => {
     expect(verbProblem('widen content column')).toBeNull();
   });
 
-  it('rejects a subject that does not start with a verb', () => {
+  it("rejects a subject that doesn't start with a verb", () => {
     expect(verbProblem('members pages in their own language')).toContain('"members"');
     expect(verbProblem('spoken label of result copy button')).toContain('"spoken"');
     expect(verbProblem('added post transfers')).toContain('"added"');
   });
 
-  it('adds, removes and replaces verbs', () => {
+  it('adds, removes, and replaces verbs', () => {
     expect(verbProblem('reword old route')).toContain('"reword"');
     expect(verbProblem('reword old route', { add: ['reword'] })).toBeNull();
     expect(verbProblem('tidy routes', { remove: ['tidy'] })).toContain('"tidy"');
@@ -265,7 +265,7 @@ describe('nameProblem', () => {
     expect(nameProblem('fix: show ui for shadcn/ui')).toContain('"UI"');
   });
 
-  it('adds, removes and replaces names', () => {
+  it('adds, removes, and replaces names', () => {
     expect(nameProblem('fix: show Valorant crosshairs')).toBeNull();
     expect(nameProblem('fix: show Valorant crosshairs', { add: ['VALORANT'] })).toContain('"VALORANT"');
     expect(nameProblem('fix: spell VALORANT as Riot does', { add: ['VALORANT'] })).toBeNull();
@@ -353,7 +353,7 @@ describe('originProblem', () => {
     expect(originProblem("fix: use upstream's guard", upstream)).toContain('"upstream\'s"');
   });
 
-  it('accepts numbers and words that are not hashes', () => {
+  it("accepts numbers and words that aren't hashes", () => {
     expect(originProblem('feat: add HLTV ranks 73 to 162 to rosters')).toBeNull();
     expect(originProblem('refactor: use `deadbeef` as sample')).toBeNull();
     expect(originProblem('fix: decade of settings')).toBeNull();
@@ -982,7 +982,7 @@ describe('commaProblem', () => {
     expect(commaProblem('In admin, menus, cards and tables line up.')).toContain('"cards, and tables"');
   });
 
-  it('leaves what is no list, or has its comma', () => {
+  it("leaves what isn't a list, or has its comma", () => {
     for (const text of [
       'fix: align menu, cards, and footer',
       'fix: show and hide menu',
@@ -1024,7 +1024,7 @@ describe('the option `ignore`', () => {
     expect(britishProblem('fix: keep colourful theme', { ignore: ['colour'] })).toContain('colourful');
   });
 
-  it('lets files, headers and lines pass in the other rules', () => {
+  it('lets files, headers, and lines pass in the other rules', () => {
     const files = [change('README.md'), change('app/version.php')];
 
     expect(typeProblem('docs', files)).toContain('app/version.php');

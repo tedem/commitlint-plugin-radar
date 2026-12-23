@@ -1,4 +1,4 @@
-// The rules as commitlint runs them: loaded through the presets, against a real repository.
+// These tests run the rules as commitlint does: through the presets and in a real repository.
 import { execFileSync } from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -25,7 +25,7 @@ const write = (path, content = 'content\n') => {
 };
 
 /**
- * The errors commitlint finds in a message, by rule name.
+ * Returns the names of the rules that report an error for a message.
  *
  * @param {string} message
  * @param {any} config A commitlint configuration.
@@ -41,7 +41,7 @@ const errors = async (message, config) => {
 };
 
 /**
- * The warnings commitlint gives for a message, by rule name.
+ * Returns the names of the rules that give a warning for a message.
  *
  * @param {string} message
  * @param {any} config A commitlint configuration.
@@ -74,7 +74,7 @@ afterEach(() => {
   delete process.env.COMMIT_SKIP;
 });
 
-/** A commit that changes the model and adds notes, made on top of the first. */
+/** Makes a second commit, which changes the model and adds notes. */
 const commitWork = () => {
   write('app/Models/Post.php', 'changed\n');
   write('notes.txt');
