@@ -40,5 +40,5 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: This package, `@commitlint/cli` and Node.js.
+      description: This package, `@commitlint/cli`, and Node.js.
       placeholder: 0.1.0, 21.3.0, 24.4.0

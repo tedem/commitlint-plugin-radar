@@ -1,5 +1,5 @@
-name: New rule, option or default
-description: A check the rules miss, an option to adapt one, or a verb, name or spelling for the default lists.
+name: New rule, option, or default
+description: A check the rules miss, an option to adapt one, or a verb, name, or spelling for the default lists.
 labels: [enhancement]
 body:
   - type: textarea

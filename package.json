@@ -1,7 +1,7 @@
 {
   "name": "@tedem/commitlint-plugin-radar",
   "version": "0.1.1",
-  "description": "commitlint rules that catch what is off in a commit message: a type that does not fit the changed files, a missing verb, a misspelled name, code without backticks, and more",
+  "description": "commitlint rules that catch what is off in a commit message: a type that doesn't fit the changed files, a missing verb, a misspelled name, code without backticks, and more",
   "keywords": [
     "commitlint",
     "commitlint-plugin",
