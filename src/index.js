@@ -1,5 +1,5 @@
-// A commitlint plugin: rules for a house style that the message alone, or the message and the
-// files it changes, can show. The README explains each rule and its options.
+// The commitlint plugin. Its rules check what the message alone, or the message and the changed
+// files, can show. The README explains each rule and its options.
 import {
   articleProblem,
   breakingProblem,
@@ -38,7 +38,7 @@ export * as defaults from './defaults.js';
 /** @typedef {import('../types/index.js').RuleOutcome} RuleOutcome */
 
 /**
- * A rule's outcome from what its check found.
+ * Turns what a check found into the outcome of a rule.
  *
  * @param {string | null} problem
  * @returns {RuleOutcome}
@@ -46,8 +46,8 @@ export * as defaults from './defaults.js';
 const outcome = (problem) => [problem === null, problem ?? ''];
 
 /**
- * Header and body: the text the prose rules read. The footer's `Token: value` lines are left
- * out, so a `Co-authored-by` name or a link in `Refs` is not judged as prose.
+ * Returns the header and the body, the text that the prose rules read. The footer is left out, so a
+ * name in `Co-authored-by` or a hash in `Refs` isn't judged as prose.
  *
  * @param {import('../types/index.js').Commit} commit
  */
@@ -63,14 +63,14 @@ const paragraphs = ({ header, body }) => `${header ?? ''}\n\n${body ?? ''}`;
 
 /** @type {import('../types/index.js').Plugin['rules']} */
 const checked = {
-  // The type follows what the change does, and so the files it changes. The first commit of a
-  // repository adds everything, so its type is not judged, and neither is that of a release: the
-  // version may be written in the code, and `release-type` reads the type.
+  // The first commit of a repository adds everything, so no type fits its files, and it isn't
+  // judged. A release isn't either: The version may be written in the code, and `release-type`
+  // checks its type.
   'type-fits-files': ({ type, subject }, _when, options) =>
     outcome(
       type && !isRelease(subject ?? '') && !isFirstCommit() ? typeProblem(type, changedFiles(), options) : null,
     ),
-  // The first commit has a name of its own, often without a verb: `first-commit` reads it.
+  // The first commit often has a name of its own without a verb. `first-commit` checks it.
   'subject-starts-with-verb': ({ subject }, _when, options) =>
     outcome(subject && !isFirstCommit() ? verbProblem(subject, options) : null),
   // The scope is the name of a folder or package, such as `ui`, and is spelled as it is there.
@@ -96,7 +96,7 @@ const checked = {
   'first-commit': ({ header }, _when, options) =>
     outcome(isFirstCommit() ? firstProblem(header ?? '', options) : null),
   'release-type': ({ type, subject }, _when, options) => outcome(releaseProblem(type ?? '', subject ?? '', options)),
-  // A scope names one package of several, whose version is in a file of its own.
+  // A scope names one of several packages, and its version is in a file of its own.
   'release-matches-version': ({ subject, scope }, _when, options) =>
     outcome(
       isRelease(subject ?? '') && !scope
@@ -112,8 +112,8 @@ const checked = {
 };
 
 /**
- * Whether `COMMIT_SKIP` names the rule, or all of them: to let one message pass that a rule gets
- * wrong. Throws when it names no rule, so a typo does not go unseen.
+ * Tells whether `COMMIT_SKIP` names the rule, or all of them. It lets one message pass that a rule
+ * is wrong about. An unknown name throws an error, so that a typo doesn't go unseen.
  *
  * @param {string} rule
  * @returns {boolean}

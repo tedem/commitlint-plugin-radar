@@ -1,4 +1,4 @@
-// The packages a project depends on, and its version, read from the files of its package managers.
+// Reads the packages a project depends on, and its version, from the files of its package managers.
 import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -6,15 +6,16 @@ import { MANIFESTS } from './defaults.js';
 import { commitRef } from './files.js';
 
 /**
- * Every first group a pattern finds in a text.
+ * Returns the first group of every match of a pattern in a text.
  *
  * @param {string} text
- * @param {RegExp} pattern With the flag `g`.
+ * @param {RegExp} pattern It needs the flag `g`.
  */
 const all = (text, pattern) => [...text.matchAll(pattern)].map((match) => match[1] ?? '');
 
 /**
- * The names under the keys of a JSON manifest, and the name of the project itself.
+ * Returns a function that reads the names under some keys of a JSON file, and the name of the
+ * project itself.
  *
  * @param {string[]} keys
  * @returns {(text: string) => string[]}
@@ -28,7 +29,7 @@ const json = (keys) => (text) => {
 };
 
 /**
- * The tables of a TOML file: each header and the lines under it.
+ * Splits a TOML file into its tables. Each has its name and all its lines.
  *
  * @param {string} text
  */
@@ -37,25 +38,25 @@ const tables = (text) =>
     .split(/\n(?=\s*\[\[?[^\n=]+\]\]?\s*(?:#.*)?(?:\n|$))/)
     .map((part) => ({ name: part.match(/^\s*\[\[?([^\]\n]+)\]/)?.[1]?.trim() ?? '', body: part }));
 
-/** A key at the start of a line of TOML. */
+/** Finds a key at the start of a line of TOML. */
 const KEY = /^\s*["']?([\w.-]+)["']?\s*=/gm;
 
-/** A Python requirement in quotes: its name, before any extra, version or marker. */
+/** Finds the name of a Python requirement in quotes, before any extra, version, or marker. */
 const REQUIREMENT = /["']([A-Za-z][\w.-]*)\s*(?:\[[^\]"']*\])?\s*(?:[<>=!~;@ ][^"'\n]*)?["']/g;
 
 /**
- * How to find the packages in each manifest, by the name of the file.
+ * The functions that find the packages in a manifest, each with the names of the files it reads.
  *
  * @type {[RegExp, (text: string) => string[]][]}
  */
 const READERS = [
-  // npm, pnpm, Yarn and Bun.
+  // npm, pnpm, Yarn, and Bun.
   [/^package\.json$/, json(['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'])],
-  // Composer. PHP itself is no package.
+  // Composer. PHP itself isn't a package.
   [/^composer\.json$/, (text) => json(['require', 'require-dev'])(text).filter((name) => name !== 'php')],
   // pip.
   [/requirements.*\.txt$/, (text) => all(text, /^([A-Za-z][\w.-]*)/gm)],
-  // uv, Poetry, PDM and other Python tools.
+  // uv, Poetry, PDM, and other Python tools.
   [
     /^pyproject\.toml$/,
     (text) =>
@@ -100,7 +101,8 @@ const READERS = [
 ];
 
 /**
- * The packages named in one manifest: none when its kind is not known, or it cannot be read.
+ * Returns the packages named in one manifest. There are none when its kind isn't known or it can't
+ * be read.
  *
  * @param {string} path
  * @param {string} text
@@ -110,13 +112,14 @@ export function packagesIn(path, text) {
   try {
     return READERS.find(([file]) => file.test(basename(path)))?.[1](text) ?? [];
   } catch {
-    // Not valid yet, in the middle of an edit: nothing to learn from it.
+    // A file in the middle of an edit may not be valid, so it says nothing about the packages.
     return [];
   }
 }
 
 /**
- * Git and the files of a repository, where what is missing is null.
+ * Returns functions that run Git and read files, and the root of the repository. What is missing is
+ * null.
  *
  * @param {string} cwd
  */
@@ -142,7 +145,8 @@ function reader(cwd) {
 }
 
 /**
- * How to find the version of the project in each manifest, by the name of the file.
+ * The functions that find the version of the project in a manifest, each with the names of the
+ * files it reads.
  *
  * @type {[RegExp, (text: string) => string | undefined][]}
  */
@@ -156,13 +160,13 @@ const VERSIONS = [
         .map(({ body }) => body.match(/^version\s*=\s*["']([^"']+)["']/m)?.[1])
         .find(Boolean),
   ],
-  // What follows "+" counts the builds, and is no part of the version.
+  // What follows "+" is the number of the build and isn't part of the version.
   [/^pubspec\.ya?ml$/, (text) => text.match(/^version:\s*["']?([^\s"'+]+)/m)?.[1]],
   [/^mix\.exs$/, (text) => text.match(/\bversion:\s*"([^"]+)"/)?.[1]],
 ];
 
 /**
- * The version of the project in one manifest, or null when it has none.
+ * Returns the version of the project in one manifest, or null when it has none.
  *
  * @param {string} path
  * @param {string} text
@@ -179,8 +183,9 @@ export function versionIn(path, text) {
 }
 
 /**
- * The versions of the project as the commit leaves them: in the commit named in `COMMIT_REF`;
- * else in what is staged, or, before anything is staged, in the working tree.
+ * Returns the versions of the project as the commit leaves them. They come from the commit named in
+ * `COMMIT_REF`, or else from the staged files, or, before anything is staged, from the working
+ * tree.
  *
  * @param {string[]} [manifests] Paths from the repository root.
  * @param {string} [cwd] The repository; the current directory by default.
@@ -200,8 +205,8 @@ export function projectVersions(manifests = MANIFESTS, cwd = process.cwd()) {
 }
 
 /**
- * The packages the project depends on, before and after the change, so that a removed one is
- * still known. With `COMMIT_REF`, those of that commit and the one before it.
+ * Returns the packages the project depends on, before and after the change, so that a removed one
+ * is still known. With `COMMIT_REF`, they are those of that commit and of the one before it.
  *
  * @param {string[]} [manifests] Paths from the repository root.
  * @param {string} [cwd] The repository; the current directory by default.
@@ -211,7 +216,7 @@ export function packageNames(manifests = MANIFESTS, cwd = process.cwd()) {
   const { git, read, root } = reader(cwd);
   const ref = commitRef(cwd);
   const commits = ref === null ? ['HEAD'] : [ref, `${ref}^`];
-  // One call that lists the manifests each commit has, so that only those are read.
+  // One call lists the manifests that each commit has, so that only those are read.
   const found = commits.flatMap((commit) =>
     (git('-C', root, 'ls-tree', '--name-only', commit, '--', ...manifests)?.split('\n') ?? [])
       .filter(Boolean)

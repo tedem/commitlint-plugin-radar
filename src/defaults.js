@@ -1,5 +1,5 @@
-// The default lists of every rule, fit for a Laravel app with an Inertia or Blade front end.
-// Each rule takes options that replace or extend them; the README shows how to adapt them.
+// The default lists of the rules, made for a Laravel app with an Inertia or Blade front end. Each
+// rule has options that replace or extend them. The README shows how.
 
 /**
  * Where each kind of file lives, as globs (a leading `!` excludes) or regular expressions,
@@ -8,9 +8,9 @@
  * @type {import('../types/index.js').FilePatterns}
  */
 export const FILES = {
-  // The app's own code: what someone using it gets.
+  // The app's own code, which is what someone using the app gets.
   app: ['{app,bootstrap,config,database,lang,resources,routes}/**'],
-  // Any test: the app's, the unit tests beside its scripts, and the test runners' config.
+  // The tests of the app, the unit tests beside its scripts, and the config of the test runners.
   tests: [
     'tests/**',
     '**/*.test.{js,jsx,ts,tsx,mjs,cjs}',
@@ -18,9 +18,9 @@ export const FILES = {
     '{vitest,playwright,jest}.config.{js,ts,mjs,mts,cjs,cts}',
     'vitest.workspace.{js,ts,mjs,mts,json}',
   ],
-  // Documentation: Markdown anywhere, and the pictures it shows.
+  // Markdown files anywhere, and the pictures they show.
   docs: ['**/*.md', '.github/assets/**'],
-  // How the app is built, and its dependencies.
+  // The files that say how the app is built and what it depends on.
   build: [
     'composer.{json,lock}',
     'package.json',
@@ -31,7 +31,7 @@ export const FILES = {
     '**/Dockerfile{,.*}',
     '**/*.Dockerfile',
   ],
-  // How the app reaches the server: the server's files, its deploy guide, and the deploy
+  // What brings the app to the server: the files of the server, the deploy guide, and the deploy
   // commands with their tests.
   ci: [
     'deploy/**',
@@ -40,18 +40,19 @@ export const FILES = {
     'app/Console/Commands/**/*Deploy*.php',
     'tests/**/*Deploy*Test.php',
   ],
-  // The server the app runs on: its configs (the guide beside them is docs) and the redirects
-  // of the web server. A wrong value here is a fix to what the app does.
+  // The config of the server the app runs on, and the redirects of the web server. The guide beside
+  // them is `docs`. Correcting a wrong value here is a `fix`, since it changes what the app does.
   server: ['deploy/**', '!deploy/**/*.md', 'public/.htaccess'],
 };
 
 /**
- * A changed line that is only a comment, or blank: a `docs` change to code.
+ * Finds a line that is only a comment, or blank. When a commit changes no other lines of code, it
+ * may be `docs`.
  */
 export const COMMENT = /^(\/\/|\/\*|\*|\*\/|#|\{\/\*|<!--|$)/;
 
 /**
- * Verbs a subject starts with, in the imperative.
+ * The verbs that a subject may start with, in the imperative.
  */
 export const VERBS = `abort accelerate accept activate add adjust adopt align allow announce append apply archive ask
   assert assign attach audit authorize avoid batch bind block bring build bump bundle bypass cache
@@ -87,7 +88,7 @@ export const VERBS = `abort accelerate accept activate add adjust adopt align al
   .filter(Boolean);
 
 /**
- * Whole subjects that pass without a verb: the usual names of a first commit.
+ * Whole subjects that pass without a verb. They are the usual names of a first commit.
  */
 export const SUBJECTS = ['initial commit', 'init'];
 
@@ -98,7 +99,8 @@ export const FIRST_COMMIT = ['chore: init'];
 
 /**
  * Names written the way their makers write them. Names that are also common English words
- * (React, Pint, Pest, Resend, Rector) are left out: "react to" and "resend email" are not names.
+ * (React, Pint, Pest, Resend, and Rector) are left out, since "react to" and "resend email" have no
+ * name in them.
  */
 export const NAMES = [
   'PostgreSQL',
@@ -142,7 +144,7 @@ export const NAMES = [
 export const ALIASES = { postgres: 'PostgreSQL' };
 
 /**
- * File extensions that make a word a file name (`llms.txt`, `deploy.sh`).
+ * The extensions that make a word a file name, as in `llms.txt` and `deploy.sh`.
  */
 export const EXTENSIONS = [
   'php',
@@ -172,12 +174,12 @@ export const EXTENSIONS = [
 ];
 
 /**
- * Files named by their extension alone.
+ * Files that are named by their extension alone, such as `.env`.
  */
 export const DOTFILES = ['env', 'gitignore', 'htaccess', 'editorconfig'];
 
 /**
- * Other code in prose, by kind: an Artisan or npm script command (`site:check`), a call
+ * Other kinds of code in a text: an Artisan or npm script command (`site:check`), a call
  * (`flush()`), a static member (`Post::query`), a variable (`$post`), a flag (`--force`), or a
  * folder or path (`src/`, `/admin`).
  */
@@ -218,8 +220,8 @@ export const MORE_CODE_KINDS = {
 export const CODE = Object.values(CODE_KINDS);
 
 /**
- * The files of package managers that name the packages a project depends on: npm (and pnpm, Yarn
- * and Bun), Composer, pip, uv, Poetry, Cargo, Bundler, Go, Dart and Mix.
+ * The files in which package managers name the packages a project depends on. They belong to npm
+ * (also pnpm, Yarn, and Bun), Composer, pip, uv, Poetry, Cargo, Bundler, Go, Dart, and Mix.
  */
 export const MANIFESTS = [
   'package.json',
@@ -235,8 +237,8 @@ export const MANIFESTS = [
 ];
 
 /**
- * Files people name without their extension, and what they are called. The case counts: a
- * "changelog" is a word, and `CHANGELOG` a file.
+ * Files that people name without their extension, and their whole names. The case counts:
+ * "changelog" is a word, and `CHANGELOG` is a file.
  *
  * @type {Record<string, string>}
  */
@@ -270,9 +272,9 @@ export const FILE_NAMES = {
 export const ORIGINS = ['cherry-pick', 'cherry-picked'];
 
 /**
- * Phrases that name an upstream project as the source of a change, looked for with the option
- * `upstream`. "Upstream" alone can be the topic ("add upstream remote"), so it counts only where
- * it names a source: taken from it, matched to it, or its fix or patch.
+ * Phrases that name an upstream project as the source of a change. The option `upstream` turns them
+ * on. "Upstream" alone can be the topic ("add upstream remote"), so it counts only where it names
+ * the source, as in "from upstream", "match upstream", or "upstream fix".
  *
  * @type {import('../types/index.js').Pattern[]}
  */
@@ -284,36 +286,36 @@ export const UPSTREAM = [
 ];
 
 /**
- * Verbs a new version of a dependency does not start with, and the one it does.
+ * The verb that the subject of a new version starts with, and those it doesn't start with.
  */
 export const VERSION_VERBS = { verb: 'bump', instead: ['update', 'upgrade'] };
 
 /**
- * The type a first verb asks for, whatever the change: "fix" is a `fix`. Left out are verbs that
- * go with many types.
+ * The type that a first verb asks for, whatever the change is: "fix" belongs to a `fix`. Verbs that
+ * go with many types are left out.
  *
  * @type {Record<string, string>}
  */
 export const VERB_TYPES = { fix: 'fix', refactor: 'refactor', bump: 'build', document: 'docs' };
 
 /**
- * The types whose commits may start with those verbs too: a mistake in a test is fixed in a
- * `test` commit.
+ * The types whose commits may start with those verbs too. A mistake in a test, for example, is
+ * fixed in a `test` commit.
  */
 export const FREE_TYPES = ['test', 'docs', 'style', 'build', 'ci', 'chore', 'revert'];
 
 /**
- * Verbs that start a second change when they follow "and". Left out are verbs that are also
- * common nouns ("search and filter").
+ * Verbs that start a second change when they follow "and". Verbs that are also common nouns, as in
+ * "search and filter", are left out.
  */
 export const SECOND_VERBS = `add allow bump change clean convert correct create delete disable drop enable
   ensure fix hide implement improve introduce keep make move prevent refactor remove rename replace
   show simplify split update upgrade use`.split(/\s+/);
 
 /**
- * AI agents as they sign a commit: the name and email of a `Co-authored-by` line, or what
- * follows "Generated with". "Claude" alone is also a person's name, so it counts only with the
- * name of a model or product, or with the address the agent uses.
+ * The names and addresses that AI agents sign a commit with, in a `Co-authored-by` line or after
+ * "Generated with". "Claude" alone is also a person's name, so it counts only with the name of a
+ * model or product, or with the address the agent uses.
  */
 export const AGENTS = [
   /\bclaude[ -](code|opus|sonnet|haiku|fable|agent)\b/i,
@@ -336,10 +338,13 @@ export const AGENTS = [
  */
 export const ARTICLES = ['a', 'an', 'the'];
 
-/** The number, with its decimals or thousands, that a percentage or a range is made of. */
+/** Finds the number in a percentage or a range, with its decimals or thousands. */
 const NUMBER = String.raw`\d+(?:[.,:]\d+)*`;
 
-/** A month, whole or shortened, with or without a period. "May" is short already. */
+/**
+ * Finds a month, whole or shortened, with or without a period. "May" is left out, since it's short
+ * already.
+ */
 const MONTH = String.raw`(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b\.?`;
 
 /** The whole names of the months, by their first three letters. */
@@ -514,7 +519,8 @@ export const STYLE = {
     write: () => 'OK',
   },
   // In capitals, as in "MUST NOT" or "DO NOT", the word is stressed on purpose. "Must not" stays
-  // too, since "mustn't" is unusual, and "it is", since it cannot always be shortened ("as it is").
+  // too, since "mustn't" is unusual. So does "it is", since it can't always be shortened ("as it
+  // is").
   contractions: {
     pattern: /\b(?:(?:do|does|did|is|are|was|were|has|have|had|could|would|should|will)\s+not|cannot)\b(?!-)/gi,
     write: (found) =>
@@ -600,15 +606,15 @@ export const LOWERCASE_NAMES = `commitlint curl esbuild eslint git husky jq ngin
 export const ISSUE_TOKENS = { closes: 'Closes', refs: 'Refs' };
 
 /**
- * Words that open a sentence with a phrase of its own, so the comma behind it is no list: "after
- * login, menu and header stay".
+ * Words that open a sentence with a phrase. The comma behind the phrase isn't that of a list:
+ * "after login, menu and header stay".
  */
 export const OPENERS = `after although as at because before besides by during except for from if in inside instead
   like now on once otherwise outside since so then though to under unless until when whenever where while
   with within without`.split(/\s+/);
 
 /**
- * Words that go on with the sentence behind a comma, so what follows is no item of a list: "menu,
+ * Words that go on with the sentence behind a comma. What follows isn't an item of a list: "menu,
  * which opens and closes".
  */
 export const CONTINUERS = [
@@ -666,7 +672,7 @@ export const AMERICAN = {
 };
 
 /**
- * Past forms that do not end in "ed", and their imperative.
+ * Past forms that don't end in "ed", and their imperatives.
  *
  * @type {Record<string, string>}
  */

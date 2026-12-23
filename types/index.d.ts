@@ -14,11 +14,14 @@ export interface ChangedFile {
 }
 
 export interface TypeFitsFilesOptions extends Partial<Record<FileKind, Pattern[] | false>> {
-  /** Files the rule does not judge. */
+  /** Files the rule doesn't judge. */
   ignore?: Pattern[];
   /** Patterns added to the defaults of each kind. */
   add?: Partial<Record<FileKind, Pattern[]>>;
-  /** A changed line that is only a comment (or blank); such lines alone make a `docs` change to code. */
+  /**
+   * Finds a changed line that is only a comment, or blank. A `docs` commit may change such lines of
+   * code.
+   */
   comment?: RegExp;
   /** Whether a `build` commit that changes a `build` file may change others with it. Default: `true`. */
   codeInBuild?: boolean;
@@ -38,7 +41,7 @@ export interface SubjectStartsWithVerbOptions {
 }
 
 export interface NamesSpelledByMakersOptions {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** Replaces the default names. */
   names?: string[];
@@ -72,7 +75,7 @@ export interface CodeInBackticksOptions extends Partial<Record<CodeKind | MoreCo
    * `false`.
    */
   more?: boolean;
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** `false` stops looking for file names with an extension. */
   files?: boolean;
@@ -85,7 +88,10 @@ export interface CodeInBackticksOptions extends Partial<Record<CodeKind | MoreCo
   extensions?: string[];
   /** Files named by their extension alone (`env` for `.env`). */
   dotfiles?: string[];
-  /** Replaces the patterns of every other kind (commands, calls, static members, variables, flags). */
+  /**
+   * Replaces the patterns of every other kind (commands, calls, static members, variables, flags,
+   * and paths).
+   */
   patterns?: RegExp[];
   /** Patterns added to them. */
   add?: RegExp[];
@@ -98,12 +104,12 @@ export interface PackagesInBackticksOptions {
   packages?: string[];
   /** Packages added to them. */
   add?: string[];
-  /** Text the rule does not read, such as a package that passes without backticks. */
+  /** Text the rule doesn't read, such as a package that passes without backticks. */
   ignore?: Pattern[];
 }
 
 export interface NoChangeOriginOptions {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** Replaces the default phrases; a string matches as whole words, ignoring case. */
   phrases?: Pattern[];
@@ -116,7 +122,7 @@ export interface NoChangeOriginOptions {
 }
 
 export interface SubjectNoArticlesOptions {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** The words to leave out. Default: `['a', 'an', 'the']`. */
   articles?: string[];
@@ -127,7 +133,7 @@ export interface AmericanEnglishOptions {
   patterns?: RegExp[];
   /** Spellings added to them. */
   add?: RegExp[];
-  /** Text the rule does not read, such as a product named with a British spelling. */
+  /** Text the rule doesn't read, such as a product named with a British spelling. */
   ignore?: Pattern[];
 }
 
@@ -176,7 +182,7 @@ export type StyleKind =
 
 /** `false` for a kind of text stops looking for it. */
 export interface WritingStyleOptions extends Partial<Record<StyleKind, boolean>> {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
 }
 
@@ -186,7 +192,7 @@ export interface SerialCommaOptions {
 }
 
 export interface NumbersInWordsOptions {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** `false` lets zero through nine be in figures. */
   words?: boolean;
@@ -255,12 +261,14 @@ export interface TypeFitsVerbOptions {
   verbs?: Record<string, string>;
   /** Verbs added to them. */
   add?: Record<string, string>;
-  /** Types that may go with any verb. Default: every type but `feat`, `fix`, `perf` and `refactor`. */
+  /**
+   * Types that may go with any verb. Default: every type but `feat`, `fix`, `perf`, and `refactor`.
+   */
   free?: string[];
 }
 
 export interface OneChangeOptions {
-  /** Text the rule does not read. */
+  /** Text the rule doesn't read. */
   ignore?: Pattern[];
   /** Replaces the verbs that start a second change after "and". */
   verbs?: string[];
@@ -295,7 +303,7 @@ export interface NoAgentCreditOptions {
   add?: Pattern[];
 }
 
-/** The options of every rule, by rule name. */
+/** The options of every rule, by the name of the rule. */
 export interface RuleOptions {
   'type-fits-files': TypeFitsFilesOptions;
   'subject-starts-with-verb': SubjectStartsWithVerbOptions;

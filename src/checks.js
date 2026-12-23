@@ -1,4 +1,5 @@
-// The checks behind each rule, as plain functions: each says what is wrong, or null.
+// The checks behind the rules, as plain functions. Each returns what is wrong with a message, or
+// null when nothing is.
 import * as defaults from './defaults.js';
 import { matcher } from './files.js';
 
@@ -7,7 +8,8 @@ import { matcher } from './files.js';
 /** @typedef {import('../types/index.js').Pattern} Pattern */
 
 /**
- * A list built from its defaults and a rule's options: replaced, then added to and taken from.
+ * Builds a list from its defaults and the options of a rule: `replace` takes the place of the
+ * defaults, `add` adds to the list, and `remove` takes items out of it.
  *
  * @template T
  * @param {T[]} fallback
@@ -23,8 +25,8 @@ const list = (fallback, replace, add = [], remove = []) =>
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
- * What an `ignore` option leaves out, as one regular expression without flags of its own: a
- * string matches as whole words.
+ * Joins what an `ignore` option names into the source of one regular expression. A string matches
+ * as whole words.
  *
  * @param {Pattern[]} ignore
  */
@@ -32,7 +34,7 @@ const left = (ignore) =>
   ignore.map((item) => (item instanceof RegExp ? `(?:${item.source})` : `(?<!\\w)${escape(item)}(?!\\w)`)).join('|');
 
 /**
- * Whether a text has something in it that an `ignore` option names.
+ * Tells whether a text contains something that an `ignore` option names.
  *
  * @param {string} text
  * @param {Pattern[]} [ignore]
@@ -43,8 +45,8 @@ const ignored = (text, ignore = []) => ignore.length > 0 && new RegExp(left(igno
 const LINK = String.raw`\b[a-z][\w+.-]*://[^\s<>\`]*`;
 
 /**
- * A message without what the prose rules do not check: text in backticks, which is code, and
- * what the option `ignore` names.
+ * Returns a message without the text that the prose rules don't check: code in backticks, and what
+ * the option `ignore` names.
  *
  * @param {string} text
  * @param {Pattern[]} [ignore]
@@ -65,12 +67,12 @@ const MERGED = / \(#\d+\)$/;
  */
 const written = (text) => text.replace(MERGED, '');
 
-/** The types `type-fits-files` judges, in the order it suggests them. */
+/** The types that `type-fits-files` judges, in the order it suggests them. */
 const JUDGED = ['feat', 'fix', 'refactor', 'perf', 'docs', 'test', 'build', 'ci', 'chore'];
 
 /**
- * Why the type does not fit the files the commit changes, with the types that do, or null when it
- * fits.
+ * Returns why the type doesn't fit the files the commit changes, together with the types that do,
+ * or null when it fits.
  *
  * @param {string} type The commit's type.
  * @param {ChangedFile[]} all The changed files and their diffs.
@@ -92,7 +94,7 @@ export function typeProblem(type, all, options = {}) {
 }
 
 /**
- * Why the type does not fit the files the commit changes, or null when it does.
+ * Returns why the type doesn't fit the files the commit changes, or null when it fits.
  *
  * @param {string} type The commit's type.
  * @param {ChangedFile[]} files The changed files and their diffs.
@@ -119,9 +121,11 @@ function misfit(type, files, options = {}) {
   const comment = options.comment ?? defaults.COMMENT;
 
   /**
-   * @param {string} diff The file's diff: it changes lines, and every one is a comment, or blank.
-   *   An empty diff shows nothing, so it is not taken for comments: a file named in
-   *   `COMMIT_FILES` that has no change in the working tree, or a renamed file.
+   * Tells whether every line that a file changes is a comment, or blank. An empty diff shows
+   * nothing, so it doesn't count as comments. A renamed file has one, and so does a file that is
+   * named in `COMMIT_FILES` but has no change in the working tree.
+   *
+   * @param {string} diff The file's diff.
    */
   const onlyComments = (diff) => {
     const changed = diff.split('\n').filter((line) => /^[+-]/.test(line) && !/^(\+\+\+|---) /.test(line));
@@ -149,8 +153,8 @@ function misfit(type, files, options = {}) {
           );
     case 'test':
       return tests === null ? null : say(outside(tests), 'is for tests only, but this commit changes');
-    // A new version may need the code changed with it, so other files may come along with the
-    // build files, unless `codeInBuild` is off.
+    // A new version of a package may need changes in the code, so other files may come along with
+    // the build files, unless `codeInBuild` is off.
     case 'build':
       return build === null || (options.codeInBuild !== false && paths.some(build))
         ? null
@@ -162,8 +166,8 @@ function misfit(type, files, options = {}) {
         paths.filter((path) => any(app)(path) || any(tests)(path)),
         "is for work outside the app's code and its tests, but this commit changes",
       );
-    // What the app does: its code, or the server it runs on. A server limit that was wrong is a
-    // fix: the type follows the effect, not the file.
+    // These types change what the app does, through its code or the server it runs on. Correcting a
+    // wrong limit of the server is a `fix`: The type follows the effect, not the file.
     case 'feat':
     case 'fix':
     case 'perf':
@@ -184,8 +188,8 @@ function misfit(type, files, options = {}) {
 }
 
 /**
- * The imperative of a verb written another way ("added", "adding", "adds", "Add"), or null when
- * the list has none.
+ * Returns the imperative of a verb written another way ("added", "adding", "adds", or "Add"), or
+ * null when the list doesn't have the verb.
  *
  * @param {string} word
  * @param {Set<string>} verbs
@@ -207,7 +211,7 @@ function imperative(word, verbs) {
 }
 
 /**
- * Why the subject does not start with a verb in the imperative, or null when it does.
+ * Returns why the subject doesn't start with a verb in the imperative, or null when it does.
  *
  * @param {string} subject
  * @param {import('../types/index.js').SubjectStartsWithVerbOptions} [options]
@@ -249,8 +253,8 @@ export function nameProblem(text, options = {}) {
     Object.entries(options.aliases ?? defaults.ALIASES).map(([alias, name]) => [alias.toLowerCase(), name]),
   );
   const known = (/** @type {string} */ part) => spelling.has(part.toLowerCase()) || aliases.has(part.toLowerCase());
-  // A slash-joined name with a part not on the list (`shadcn/ui`, `laravel/fortify`) is one
-  // name, spelled the way its own maker spells it; a pair of known names (`HTML/CSS`) is not.
+  // Words joined by a slash are one name when one of them isn't on the list (`shadcn/ui`), and its
+  // own maker decides how to spell it. A pair of known names (`HTML/CSS`) is read as two names.
   const words =
     prose(text.replace(new RegExp(LINK, 'gi'), ' '), options.ignore)
       .replace(/[\w+-]+(?:\/[\w+-]+)+/g, (compound) =>
@@ -270,7 +274,7 @@ export function nameProblem(text, options = {}) {
 }
 
 /**
- * What a pattern found, without the space or bracket before it.
+ * Returns what a pattern found, without the space or parenthesis before it.
  *
  * @param {string} found
  */
@@ -280,10 +284,10 @@ const bare = (found) => found.trim().replace(/^\(/, '');
 const ticked = (found) => `\`${bare(found)}\``;
 
 /**
- * Why the name of a package is not in backticks, or null. A name that no ordinary word looks like
- * (`laravel/framework`, `date-fns`) is found anywhere. A plain one (`vite`, `serde`) is also a
- * word or a product, so it counts only where the subject changes its version: after "bump",
- * "downgrade", "install" or "uninstall".
+ * Returns which name of a package isn't in backticks, or null. A name that doesn't look like an
+ * ordinary word (`laravel/framework`, `date-fns`) is found anywhere. A plain one (`vite`, `serde`)
+ * may also be a word or a product, so it counts only where the subject changes its version: after
+ * "bump", "downgrade", "install", or "uninstall".
  *
  * @param {string} subject
  * @param {string} body
@@ -308,9 +312,9 @@ export function packageProblem(subject, body, packages, options = {}) {
 }
 
 /**
- * Why a piece of code is not in backticks, or null.
+ * Returns which piece of code isn't in backticks, or null.
  *
- * @param {string} subject The subject alone: the type before it is not code.
+ * @param {string} subject The subject without the type, which isn't code.
  * @param {string} body
  * @param {import('../types/index.js').CodeInBackticksOptions} [options]
  * @returns {string | null}
@@ -346,14 +350,14 @@ export function codeProblem(subject, body, options = {}) {
       }
     }
 
-    // A file named without its extension: "update readme".
+    // This finds a file named without its extension: "update readme".
     const file = plain.match(/(?<![\w./-])[A-Za-z_]+(?![\w/-]|\.\w)/g)?.find((word) => Object.hasOwn(names, word) && names[word]);
 
     if (file !== undefined) {
       return `call a file by its name, in backticks: Write \`${names[file]}\`, not "${file}"`;
     }
 
-    // The same in backticks, still without its extension: "update `README`".
+    // This finds one in backticks that still has no extension: "update `README`".
     const code = [...text.matchAll(/`([^`]*)`/g)]
       .map((match) => match[1] ?? '')
       .find((name) => Object.hasOwn(names, name) && names[name] && names[name] !== name && !ignored(name, options.ignore));
@@ -381,7 +385,7 @@ export function codeProblem(subject, body, options = {}) {
 }
 
 /**
- * Why the message names where the change came from instead of what it does, or null.
+ * Returns why the message says where the change came from instead of what it does, or null.
  *
  * @param {string} text Header and body.
  * @param {import('../types/index.js').NoChangeOriginOptions} [options]
@@ -389,7 +393,7 @@ export function codeProblem(subject, body, options = {}) {
  */
 export function originProblem(text, options = {}) {
   const plain = prose(text, options.ignore);
-  // A commit hash: seven or more hex digits, with a letter and a number among them.
+  // A commit hash has seven or more hexadecimal digits, with a letter and a figure among them.
   const hash =
     options.hashes === false ? null : plain.match(/\b(?=[0-9a-f]*[a-f])(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b/);
   const phrase = [
@@ -406,7 +410,7 @@ export function originProblem(text, options = {}) {
 }
 
 /**
- * Why the subject has an article in it, or null.
+ * Returns which article the subject has in it, or null.
  *
  * @param {string} subject
  * @param {import('../types/index.js').SubjectNoArticlesOptions} [options]
@@ -425,7 +429,8 @@ export function articleProblem(subject, options = {}) {
     return null;
   }
 
-  // The subject without them; code in backticks, and what is ignored, stays as it is.
+  // The suggestion is the subject without its articles. Code in backticks and ignored text stay as
+  // they are.
   const kept = ['`[^`]*`', ...(options.ignore?.length ? [left(options.ignore)] : [])].join('|');
   const words = new RegExp(`(?<kept>${kept})|\\b(?:${articles.map(escape).join('|')})\\b\\s*`, 'gi');
   const without = subject.replace(words, (...match) => match.at(-1).kept ?? '').trim();
@@ -434,7 +439,7 @@ export function articleProblem(subject, options = {}) {
 }
 
 /**
- * The American spelling of a British word, or null when none is known.
+ * Returns the American spelling of a British word, or null when none is known.
  *
  * @param {string} word
  */
@@ -456,7 +461,7 @@ function american(word) {
 }
 
 /**
- * Why the message has a British spelling in it, or null.
+ * Returns which British spelling the message has in it, or null.
  *
  * @param {string} text Header and body.
  * @param {import('../types/index.js').AmericanEnglishOptions} [options]
@@ -516,8 +521,8 @@ const masked = (text, ignore = []) =>
   );
 
 /**
- * Why the message is not written in the house style, or null: how it writes times, dates,
- * percentages, abbreviations, contractions, and dashes.
+ * Returns what in the message isn't written in the house style, or null. `STYLE` in `defaults.js`
+ * has everything it looks for, such as times, dates, abbreviations, and dashes.
  *
  * @param {string} text Header and body.
  * @param {import('../types/index.js').WritingStyleOptions} [options]
@@ -532,11 +537,11 @@ export function styleProblem(text, options = {}) {
 
     for (const match of text.matchAll(pattern)) {
       const end = match.index + match[0].length;
-      // A body is wrapped, so a line may end in the middle of what is found.
+      // The lines of a body are wrapped, so what is found may go on in the next line.
       const found = match[0].replace(/\s+/g, ' ');
       const right = write(found, options);
 
-      // A dash may touch code or a quotation; everything else has to stand outside of them.
+      // A dash may touch code or a quotation. Everything else has to stand outside of them.
       const inside = kept.some(([from, to]) =>
         kind === 'dashes'
           ? from <= match.index + match[0].indexOf('—') && match.index + match[0].indexOf('—') < to
@@ -588,7 +593,7 @@ export function numberProblem(text, options = {}) {
   const end = String.raw`(?![\w-]|\.\w|\sold\b|\sof\sage\b)`;
   const figures = new RegExp(String.raw`(?:^|(?<=(?:^|\s)([\w']+)\s))(\d)\s((?:(?<=1\s)(?:${one})|(?:${many}))${end})`, 'gi');
   const words = new RegExp(String.raw`(?<![\w-]|\b(?:and|or)\s)(${defaults.NUMBERS.slice(10).join('|')})\s((?:${many})${end})`, 'g');
-  // One line for each paragraph and each point of a list, then one for each sentence.
+  // Each paragraph and each list item becomes one line, which is then split into sentences.
   // The "(#12)" of a squash merge doesn't count as a larger figure.
   const [header = '', ...body] = text.split('\n');
   const sentences = masked([written(header), ...body].join('\n'), options.ignore)
@@ -620,22 +625,22 @@ export function numberProblem(text, options = {}) {
   return null;
 }
 
-/** A word of a list, or a piece of code or a quotation in its place. */
+/** Finds a word in a list, or code or a quotation in its place. */
 const ITEM = String.raw`(?:\`[^\`]*\`|"[^"]*"|(?!(?:and|or)\b)[^\s,\`"()]+)`;
 
-/** The last two items of a list without a comma between them: ", tables and pictures". */
+/** Finds the last two items of a list that have no comma between them: ", tables and pictures". */
 const LAST_ITEMS = new RegExp(String.raw`,\s+(${ITEM}(?:\s+${ITEM}){0,2})\s+(and|or)\s+(${ITEM})`, 'gi');
 
 /**
- * Why a list of three or more has no comma before its last "and" or "or", or null. The words
- * alone do not always show what is a list, so this is a guess.
+ * Returns which list of three or more has no comma before its last "and" or "or", or null. The
+ * words alone don't always show what is a list, so this is a guess.
  *
  * @param {string} text Header and body.
  * @param {import('../types/index.js').SerialCommaOptions} [options]
  * @returns {string | null}
  */
 export function commaProblem(text, options = {}) {
-  // One line for each paragraph and each point of a list, then one for each sentence.
+  // Each paragraph and each list item becomes one line, which is then split into sentences.
   const sentences = text
     .replace(/\n(?!\s*(?:\n|[-*]\s))/g, ' ')
     .split(/\n|[.;:!?]\s|[()]/)
@@ -648,13 +653,13 @@ export function commaProblem(text, options = {}) {
       const [found, item = '', word = '', last = ''] = match;
       const first = (item.split(/\s+/)[0] ?? '').toLowerCase();
       const single = !/,\s/.test(sentence.slice(0, match.index));
-      // "Tabs, salt and pepper, and cards": the pair is one item of a longer list.
+      // In "tabs, salt and pepper, and cards", the pair is one item of a longer list.
       const pair = /^(?:[^,]*,)?\s+(?:and|or)\s/i.test(sentence.slice(match.index + found.length));
 
       if (
         !pair &&
         !defaults.CONTINUERS.includes(first) &&
-        // "Refresh page, add colors and flags": a second change, not a second item.
+        // In "refresh page, add colors and flags", a second change follows, not a second item.
         !defaults.SECOND_VERBS.includes(first) &&
         !(single && defaults.OPENERS.includes(opener)) &&
         !ignored(found, options.ignore)
@@ -738,9 +743,10 @@ export function issueProblem(raw, options = {}) {
 }
 
 /**
- * Why a breaking change is not marked the way it should be, or null: a footer says what breaks
- * and how to move on, and "!" in the header is left open, asked for or refused. The parser makes
- * a note of "!" on its own, so the footer is looked for in the text.
+ * Returns why a breaking change isn't marked the way it should be, or null. A footer has to say
+ * what breaks and how to move on. The option `mark` says whether "!" in the header is optional,
+ * required, or refused. The parser also reports "!" as a breaking change, so this looks for the
+ * footer in the text itself.
  *
  * @param {string} header
  * @param {string} raw The whole message.
@@ -776,7 +782,7 @@ export function breakingProblem(header, raw, options = {}) {
 export const isRelease = (subject) => /^release v?\d+\.\d+(\.\d+)?([-+][\w.+-]+)?$/i.test(written(subject));
 
 /**
- * Why the first commit of a repository is not named the way it should be, or null.
+ * Returns why the first commit of a repository isn't named the way it should be, or null.
  *
  * @param {string} header
  * @param {import('../types/index.js').FirstCommitOptions} [options]
@@ -794,8 +800,8 @@ export function firstProblem(header, options = {}) {
 }
 
 /**
- * Why a version is not written plainly, or null. Only subjects about a version are read: a
- * release, or a new version of a package. "to v2" of an API is left alone.
+ * Returns why a version isn't written plainly, or null. Only the subject of a release or of a new
+ * version of a package is read, so "move client to v2 of API" passes.
  *
  * @param {string} subject
  * @param {import('../types/index.js').PlainVersionOptions} [options]
@@ -828,7 +834,7 @@ export function plainProblem(subject, options = {}) {
 }
 
 /**
- * Why a release commit names another version than the project's own files, or null.
+ * Returns why a release commit names another version than the project's own files, or null.
  *
  * @param {string} subject
  * @param {string[]} versions The versions those files have.
@@ -844,8 +850,8 @@ export function matchProblem(subject, versions, options = {}) {
 }
 
 /**
- * Why the subject seems to hold two changes, or null: a second verb follows "and". Two verbs side
- * by side ("show and hide menu") are one change.
+ * Returns why the subject seems to hold two changes, or null. It does when a second verb follows
+ * "and". Two verbs side by side ("show and hide menu") are one change.
  *
  * @param {string} subject
  * @param {import('../types/index.js').OneChangeOptions} [options]
@@ -862,7 +868,7 @@ export function changeProblem(subject, options = {}) {
 }
 
 /**
- * Why the type and the first verb say two different things, or null.
+ * Returns why the type and the first verb contradict each other, or null.
  *
  * @param {string} type
  * @param {string} subject
@@ -883,7 +889,7 @@ export function pairProblem(type, subject, options = {}) {
 }
 
 /**
- * Why a release commit has the wrong type, or null.
+ * Returns why a release commit has the wrong type, or null.
  *
  * @param {string} type
  * @param {string} subject
@@ -897,9 +903,9 @@ export function releaseProblem(type, subject, options = {}) {
 }
 
 /**
- * Why a new version of a dependency does not start with the right verb, or null. Only `build`
- * commits are read, and only where the subject names a version or the packages as a whole:
- * "update `tsconfig.json`" is no new version.
+ * Returns why the subject of a new version doesn't start with the right verb, or null. Only `build`
+ * commits are read, and only when the subject names a version or the packages as a whole. "Update
+ * `tsconfig.json`" isn't about a new version.
  *
  * @param {string} type
  * @param {string} subject
@@ -918,7 +924,7 @@ export function versionProblem(type, subject, options = {}) {
 }
 
 /**
- * Why a `revert` does not name the commit it takes back, or null.
+ * Returns why a `revert` doesn't name the commit it takes back, or null.
  *
  * @param {string} type
  * @param {string} raw The whole message.
@@ -934,8 +940,8 @@ export function revertProblem(type, raw, options = {}) {
 }
 
 /**
- * Why the message credits an AI agent, or null. Only lines made to give credit are read, such
- * as `Co-authored-by: …` or "Generated with …", so a message may be about an agent.
+ * Returns which line of the message credits an AI agent, or null. Only lines that give credit are
+ * read, such as `Co-authored-by: ...` or "Generated with ...", so a message may be about an agent.
  *
  * @param {string} raw The whole message.
  * @param {import('../types/index.js').NoAgentCreditOptions} [options]
@@ -952,7 +958,7 @@ export function creditProblem(raw, options = {}) {
     }
 
     const credit = line.match(/^\s*(?:[\w-]+-by:|\W*generated (?:with|by)\b)\s*(.*)$/i)?.[1];
-    // The name and the email apart, so that a pattern can ask for the end of a name.
+    // The name and the email are split, so that a pattern can look for the end of a name.
     const parts = credit?.split(/[<>[\]()]/).map((part) => part.trim()) ?? [];
 
     if (parts.some((part) => agents.some((agent) => part.match(agent)))) {

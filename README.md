@@ -2,7 +2,7 @@
 
 ![radar catches what is off in a commit message: a green radar screen with one orange blip, and a label that turns "fixed" into "fix"](.github/assets/social-preview.png)
 
-**radar reads your commit message before Git saves it, and tells you what is off.** It looks at the words, and it also looks at the files you changed: a message that says `docs` while the code changes does not get through.
+**radar reads your commit message before Git saves it, and tells you what is off.** It looks at the words, and it also looks at the files you changed: A message that says `docs` while the code changes doesn't get through.
 
 ```text
 fix: fixed the colour of github button
@@ -16,9 +16,9 @@ fix: fixed the colour of github button
 It never changes your message. Each problem comes with a way to fix it, and the fix is yours.
 
 - **Every rule is a switch.** Turn on what suits your project, and leave the rest off.
-- **Every list is an option.** Your own verbs, names, words and folders fit in.
+- **Every list is an option.** Your own verbs, names, words, and folders fit in.
 - **Every rule can be skipped,** for one commit or for certain words, when it gets something wrong.
-- **It is a plugin for [commitlint](https://commitlint.js.org/),** the tool that checks commit messages, so it works beside the rules you already have.
+- **It's a plugin for [commitlint](https://commitlint.js.org/),** the tool that checks commit messages, so it works beside the rules you already have.
 
 A commit message has up to three parts, and the rules below use these names:
 
@@ -27,7 +27,7 @@ feat: add dark theme              ← header: the type "feat" and the subject "a
 
 Follows the setting of the system ← body: more about the change, if needed
 
-Closes: #12                       ← footer: a word, a colon and a value
+Closes: #12                       ← footer: a word, a colon, and a value
 ```
 
 ## Install
@@ -36,7 +36,7 @@ Closes: #12                       ← footer: a word, a colon and a value
 npm install --save-dev @commitlint/cli @commitlint/config-conventional @tedem/commitlint-plugin-radar
 ```
 
-It needs Node.js 22.12 or newer and commitlint 19 or newer, and it is ESM only.
+It needs Node.js 22.12 or newer and commitlint 19 or newer, and it's ESM only.
 
 ## Use
 
@@ -109,11 +109,11 @@ export default {
 };
 ```
 
-The rules read `always` only; `never` is treated the same way.
+The rules read `always` only, and `never` is treated the same way.
 
 ### Skip a rule
 
-A rule can be wrong: a word may look like a file name and be something else. There is a way around every rule, for one commit or for good.
+A rule can be wrong: A word may look like a file name and be something else. There is a way around every rule, for one commit or for good.
 
 **For one commit,** name the rule in `COMMIT_SKIP`. The name is at the end of each problem, in square brackets. Several are separated by commas, and `all` skips every rule of this plugin:
 
@@ -158,8 +158,8 @@ These are five of the rules. The table has all of them:
 | [`names-spelled-by-makers`](#names-spelled-by-makers) | `github`, `postgres` | on | on |
 | [`code-in-backticks`](#code-in-backticks) | `robots.txt` or `--force` without backticks | on | on |
 | [`no-change-origin`](#no-change-origin) | "cherry-pick", or the hash of another commit | on | on |
-| [`breaking-change-footer`](#breaking-change-footer) | A breaking change that does not say what breaks | on | on |
-| [`subject-no-articles`](#subject-no-articles) | _a_, _an_ and _the_ in the subject | on | on |
+| [`breaking-change-footer`](#breaking-change-footer) | A breaking change that doesn't say what breaks | on | on |
+| [`subject-no-articles`](#subject-no-articles) | _a_, _an_, and _the_ in the subject | on | on |
 | [`american-english`](#american-english) | _colour_, _organise_, _cancelled_ | on | on |
 | [`packages-in-backticks`](#packages-in-backticks) | The name of a package without backticks | off | on |
 | [`writing-style`](#writing-style) | "3 p.m.", "25 percent", "e.g.", "does not", and more | off | on |
@@ -168,28 +168,28 @@ These are five of the rules. The table has all of them:
 | [`header-length`](#header-length) | A header of more than 50 characters | off | on |
 | [`issue-footer`](#issue-footer) | `Closes #12` in place of `Closes: #12` | off | on |
 | [`breaking-change-capital`](#breaking-change-capital) | `BREAKING CHANGE: the page moves.` | off | warns |
-| [`first-commit`](#first-commit) | A first commit that is not `chore: init`, or the name you choose | off | on |
+| [`first-commit`](#first-commit) | A first commit that isn't `chore: init`, or the name you choose | off | on |
 | [`release-type`](#release-type) | `build: release 1.4.0` in place of `chore: release 1.4.0` | off | on |
 | [`release-matches-version`](#release-matches-version) | "release 1.4.0" while the project still says 1.3.0 | off | on |
-| [`version-verb`](#version-verb) | "update" or "upgrade" in place of "bump" | off | on |
+| [`version-verb`](#version-verb) | _update_ or _upgrade_ in place of _bump_ | off | on |
 | [`plain-version`](#plain-version) | `v7.1.0` or `^7.1.0` in place of `7.1.0` | off | on |
 | [`type-fits-verb`](#type-fits-verb) | `feat: fix login` | off | on |
-| [`one-change`](#one-change) | "and" with a second change behind it | off | warns |
-| [`revert-names-commit`](#revert-names-commit) | A `revert` that does not say which commit it takes back | off | on |
+| [`one-change`](#one-change) | _and_ with a second change behind it | off | warns |
+| [`revert-names-commit`](#revert-names-commit) | A `revert` that doesn't say which commit it takes back | off | on |
 | [`no-agent-credit`](#no-agent-credit) | A line that credits an AI agent as an author | off | on |
 
-Text in backticks is code, so the rules about words leave it alone: `` `colour` `` passes where _colour_ does not.
+Text in backticks is code, so the rules about words leave it alone: `` `colour` `` passes where _colour_ doesn't.
 
 ### `type-fits-files`
 
-**Why:** the type tells readers, and tools that make changelogs, what kind of change to expect. When the type and the files do not match, one of them is wrong, often because a file was staged by accident.
+**Why:** The type tells readers, and tools that make changelogs, what kind of change to expect. When the type and the files don't match, one of them is wrong, often because a file was staged by accident.
 
 | Changed file | Fails | Passes |
 | --- | --- | --- |
 | `app/Models/Post.php` | `docs: explain posts` | `feat: add post drafts` |
 | `README.md` | `feat: add setup steps` | `docs: add setup steps` |
 
-The rule sorts the changed files into kinds and checks each type against them. When a type does not fit, the message lists the types that do:
+The rule sorts the changed files into kinds and checks each type against them. When a type doesn't fit, the message lists the types that do:
 
 | Type                    | May change                                                                       |
 | ----------------------- | -------------------------------------------------------------------------------- |
@@ -204,7 +204,7 @@ The rule sorts the changed files into kinds and checks each type against them. W
 
 `build` may change other files too, because a new version of a package can need the code changed with it. `codeInBuild: false` keeps it to `build` files.
 
-`server` counts for `feat`, `fix` and `perf` because a value that was wrong in the server's config (a php-fpm limit, an nginx header) is a fix to what the app does, even though no app code changes.
+`server` counts for `feat`, `fix`, and `perf` because a value that was wrong in the server's config (a php-fpm limit, an nginx header) is a fix to what the app does, even though no app code changes.
 
 A kind is a list of globs (a leading `!` excludes) or regular expressions, matched against paths from the repository root. The defaults, for a Laravel app:
 
@@ -213,16 +213,16 @@ A kind is a list of globs (a leading `!` excludes) or regular expressions, match
 | `app`    | `{app,bootstrap,config,database,lang,resources,routes}/**`                                                              |
 | `tests`  | `tests/**`, `**/*.test.{js,jsx,ts,tsx,mjs,cjs}`, `phpunit.xml`, `phpunit.xml.dist`, `vitest.config.*`, `vitest.workspace.*`, `playwright.config.*`, `jest.config.*` |
 | `docs`   | `**/*.md`, `.github/assets/**`                                                                                          |
-| `build`  | `composer.{json,lock}`, `package.json`, the npm, pnpm, Yarn and Bun lockfiles, `vite.config.*`, `webpack.config.*`, `tsconfig.json`, `tsconfig.*.json`, `Dockerfile` |
+| `build`  | `composer.{json,lock}`, `package.json`, the npm, pnpm, Yarn, and Bun lockfiles, `vite.config.*`, `webpack.config.*`, `tsconfig.json`, `tsconfig.*.json`, `Dockerfile` |
 | `ci`     | `deploy/**`, `public/.htaccess`, `.github/workflows/**`, `app/Console/Commands/**/*Deploy*.php`, `tests/**/*Deploy*Test.php` |
 | `server` | `deploy/**`, `!deploy/**/*.md`, `public/.htaccess`                                                                      |
 
 Options:
 
 - `app`, `tests`, `docs`, `build`, `ci`, `server`: replace the patterns of that kind. `false` stops checking the type that kind belongs to (`ci: false` lets any `ci` commit pass) and leaves the kind out of the others.
-- `add`: patterns added to the defaults, by kind: `{ add: { build: ['rector.php'] } }`.
+- `add`: patterns added to the defaults, by kind: `{ add: { build: ['rector.php'] } }`
 - `codeInBuild`: `false` keeps `build` to `build` files alone. Default: `true`.
-- `comment`: a regular expression for a changed line that is only a comment, or blank. The default knows `//`, `/*`, `*`, `#`, `{/*` and `<!--`.
+- `comment`: a regular expression for a changed line that is only a comment, or blank. The default knows `//`, `/*`, `*`, `#`, `{/*`, and `<!--`.
 
 ```js
 'type-fits-files': [2, 'always', {
@@ -239,7 +239,7 @@ The rule reads the staged files (`git diff --cached`). Before anything is staged
 echo "fix: keep crawlers off mix pages" | COMMIT_FILES="app/Http/Controllers/RobotsController.php" npx commitlint
 ```
 
-To check the message of a commit already made, name the commit in `COMMIT_REF`. The rule then reads that commit's own files and diffs, before anything staged or named in `COMMIT_FILES`; a name that is no commit stops commitlint with an error:
+To check the message of a commit already made, name the commit in `COMMIT_REF`. The rule then reads that commit's own files and diffs, before anything staged or named in `COMMIT_FILES`; a name that isn't a commit stops commitlint with an error:
 
 ```bash
 git log -1 --format=%B 2564057 | COMMIT_REF=2564057 npx commitlint
@@ -255,47 +255,47 @@ done
 
 A merge is judged by what it brings to its first parent, and a rename as a deleted and an added file.
 
-The first commit of a repository passes whatever its type: it adds everything, so no type fits its files (`chore: init` and `feat: initial commit` both pass). With `COMMIT_REF`, so does a commit without a parent. A release commit (`release 1.4.0`, or `release 1.4.0 (#12)` after a squash merge) is not judged either, since the version may be written in the code. Outside a repository, or with no changes at all, the rule passes too: there is nothing to judge. Without `COMMIT_REF`, it also passes when commitlint lints old commits (`--from`), since it judges the files staged now, not those of the commit; turn it off there if your CI lints a range, or check each commit with `COMMIT_REF` as above.
+The first commit of a repository passes whatever its type: It adds everything, so no type fits its files (`chore: init` and `feat: initial commit` both pass). With `COMMIT_REF`, so does a commit without a parent. A release commit (`release 1.4.0`, or `release 1.4.0 (#12)` after a squash merge) isn't judged either, since the version may be written in the code. Outside a repository, or with no changes at all, the rule passes too: There is nothing to judge. Without `COMMIT_REF`, it also passes when commitlint lints old commits (`--from`), since it judges the files staged now, not those of the commit; turn it off there if your CI lints a range, or check each commit with `COMMIT_REF` as above.
 
 ### `subject-starts-with-verb`
 
-**Why:** a history in which every line starts with what the commit does is quick to scan. Git writes its own messages the same way ("Merge branch", "Revert").
+**Why:** A history in which every line starts with what the commit does is quick to scan. Git writes its own messages the same way ("Merge branch", "Revert").
 
 | Fails | Passes |
 | --- | --- |
 | `feat: added dark theme` | `feat: add dark theme` |
 | `fix: menu on small screens` | `fix: close menu on small screens` |
 
-The first word has to be one of about 390 verbs in the imperative. The subject of the first commit is not checked, since it often has a name of its own ([`first-commit`](#first-commit)).
+The first word has to be one of about 390 verbs in the imperative. The subject of the first commit isn't checked, since it often has a name of its own ([`first-commit`](#first-commit)).
 
 Options:
 
-- `add`: verbs added to the list: `{ add: ['reword'] }`.
-- `remove`: verbs taken out of it.
-- `verbs`: replaces the list.
+- `add`: verbs added to the list: `{ add: ['reword'] }`
+- `remove`: verbs taken out of it
+- `verbs`: replaces the list
 - `subjects`: whole subjects that pass without a verb. Default: `['initial commit', 'init']`.
 
 ### `names-spelled-by-makers`
 
-**Why:** a name written one way everywhere is easier to search for, and it is the way its maker chose.
+**Why:** A name written one way everywhere is easier to search for, and it's the way its maker chose.
 
 | Fails | Passes |
 | --- | --- |
 | `feat: add github login` | `feat: add GitHub login` |
 | `fix: keep order in postgres` | `fix: keep order in PostgreSQL` |
 
-The list has the names of a Laravel stack and common acronyms (JSON, URL, HTTP, SQL). Names that are also everyday words, such as React or Resend, are left out, so "react to clicks" passes. A name with a slash that is not all on the list, such as `shadcn/ui`, is left to its own maker. Web addresses, such as `https://github.com`, aren't read, and neither is the scope: `fix(ui): close menu` passes.
+The list has the names of a Laravel stack and common acronyms (JSON, URL, HTTP, SQL). Names that are also everyday words, such as React or Resend, are left out, so "react to clicks" passes. A name with a slash that isn't all on the list, such as `shadcn/ui`, is left to its own maker. Web addresses, such as `https://github.com`, aren't read, and neither is the scope: `fix(ui): close menu` passes.
 
 Options:
 
-- `add`: names added to the list, spelled the right way: `{ add: ['VALORANT', 'Bluesky'] }`.
-- `remove`: names taken out of it.
-- `names`: replaces the list.
+- `add`: names added to the list, spelled the right way: `{ add: ['VALORANT', 'Bluesky'] }`
+- `remove`: names taken out of it
+- `names`: replaces the list
 - `aliases`: other ways people write a name, and the name they mean. Default: `{ postgres: 'PostgreSQL' }`.
 
 ### `code-in-backticks`
 
-**Why:** backticks show where code starts and ends, so nobody reads a file name or a flag as an ordinary word. GitHub also shows it as code.
+**Why:** Backticks show where code starts and ends, so nobody reads a file name or a flag as an ordinary word. GitHub also shows it as code.
 
 | Fails | Passes |
 | --- | --- |
@@ -316,7 +316,7 @@ It finds these kinds of code, and each has its own switch: `{ flags: false }` st
 | `variables` | Variables | `$post` |
 | `flags` | Flags | `--force` |
 
-A well-known file is written with its whole name, so `update readme` becomes ``update `README.md` ``. Backticks alone are not enough: `` `README` `` without its extension does not pass either. `LICENSE` often has no extension, so it passes as it is. These are known:
+A well-known file is written with its whole name, so `update readme` becomes ``update `README.md` ``. Backticks alone aren't enough: `` `README` `` without its extension doesn't pass either. `LICENSE` often has no extension, so it passes as it is. These are known:
 
 | Written as | Meant |
 | --- | --- |
@@ -333,7 +333,7 @@ A well-known file is written with its whole name, so `update readme` becomes ``u
 | Makefile, makefile | `Makefile` |
 | Gemfile, Procfile, Jenkinsfile, Caddyfile | The same name |
 
-Names that are also everyday words, such as "changelog", "license" and "security", count only in capitals.
+Names that are also everyday words, such as _changelog_, _license_, and _security_, count only in capitals.
 
 #### More kinds of code
 
@@ -357,22 +357,22 @@ A config that gives `code-in-backticks` options of its own replaces those of the
 
 More options:
 
-- `names`: adds to those names or changes them, and `false` takes one out: `{ names: { NEWS: 'NEWS.md', LICENSE: 'LICENSE.md', Makefile: false } }`.
-- `add`: regular expressions for more code: `{ add: [/\b[A-Z]+_[A-Z_]+\b/] }` finds environment variables.
-- `extensions`: replaces the extensions that make a word a file name.
+- `names`: adds to those names or changes them, and `false` takes one out: `{ names: { NEWS: 'NEWS.md', LICENSE: 'LICENSE.md', Makefile: false } }`
+- `add`: regular expressions for more code: `{ add: [/\b[A-Z]+_[A-Z_]+\b/] }` finds environment variables
+- `extensions`: replaces the extensions that make a word a file name
 - `dotfiles`: replaces the files named by their extension alone. Default: `env`, `gitignore`, `htaccess`, `editorconfig`.
-- `patterns`: replaces the regular expressions of every kind but `files` and `names`.
+- `patterns`: replaces the regular expressions of every kind in the first table but `files` and `names`
 
 ### `packages-in-backticks`
 
-**Why:** the name of a package is code: it is what you type to install it. In backticks, `date-fns` cannot be taken for a word.
+**Why:** The name of a package is code: It's what you type to install it. In backticks, `date-fns` can't be taken for a word.
 
 | Fails | Passes |
 | --- | --- |
 | `build: bump vite to 7.1.0` | ``build: bump `vite` to 7.1.0`` |
 | `fix: drop date-fns from bundle` | ``fix: drop `date-fns` from bundle`` |
 
-There is no list to keep: the rule reads the packages your project really uses, before and after the change, from the files of its package manager.
+There is no list to keep: The rule reads the packages your project really uses, before and after the change, from the files of its package manager.
 
 | Language | Files |
 | --- | --- |
@@ -385,36 +385,36 @@ There is no list to keep: the rule reads the packages your project really uses, 
 | Dart and Flutter | `pubspec.yaml` |
 | Elixir (Mix) | `mix.exs` |
 
-A name that looks like no ordinary word (`laravel/framework`, `date-fns`) is found anywhere. A plain one (`vite`, `react`) may also be a word, so it counts only after "bump", "downgrade", "install" and "uninstall". The product, written "Vite", passes.
+A name that looks like no ordinary word (`laravel/framework`, `date-fns`) is found anywhere. A plain one (`vite`, `react`) may also be a word, so it counts only after _bump_, _downgrade_, _install_, and _uninstall_. The product, written "Vite", passes.
 
 Options:
 
-- `manifests`: replaces the files to read, as paths from the root of the repository: `{ manifests: ['package.json', 'apps/web/package.json'] }`.
-- `ignore`: packages that pass without backticks: `{ ignore: ['date-fns'] }`.
-- `add`: packages added to those it reads.
-- `packages`: a list of your own, in place of the files.
+- `manifests`: replaces the files to read, as paths from the root of the repository: `{ manifests: ['package.json', 'apps/web/package.json'] }`
+- `ignore`: packages that pass without backticks: `{ ignore: ['date-fns'] }`
+- `add`: packages added to those it reads
+- `packages`: a list of your own, in place of the files
 
 ### `no-change-origin`
 
-**Why:** a message should make sense to someone who sees only this project. Where the change came from does not tell them what it does, and a hash stops working when history is rewritten.
+**Why:** A message should make sense to someone who sees only this project. Where the change came from doesn't tell them what it does, and a hash stops working when history is rewritten.
 
 | Fails | Passes |
 | --- | --- |
 | `fix: cherry-pick login fix` | `fix: keep page address after login` |
 | `fix: restore menu from 3c9959a` | `fix: restore menu` |
 
-The footer is not read, so `Refs: 76a0823` passes.
+The footer isn't read, so `Refs: 76a0823` passes.
 
 Options:
 
 - `hashes`: `false` lets commit hashes pass.
-- `upstream`: `true` also refuses "sync with", and "upstream" where it names the source ("from upstream", "upstream fix"). Default: `false`.
-- `add`: more phrases to refuse, as words or regular expressions.
+- `upstream`: `true` also refuses "sync with", and _upstream_ where it names the source ("from upstream", "upstream fix"). Default: `false`.
+- `add`: more phrases to refuse, as words or regular expressions
 - `phrases`: replaces the phrases. Default: `['cherry-pick', 'cherry-picked']`.
 
 ### `breaking-change-footer`
 
-**Why:** a breaking change gives work to the people who use the project. A `!` warns them; the footer tells them what to do.
+**Why:** A breaking change gives work to the people who use the project. A `!` warns them; the footer tells them what to do.
 
 ```text
 feat: move admin to `/admin`
@@ -431,7 +431,7 @@ Options:
 
 ### `subject-no-articles`
 
-**Why:** the subject is short, and articles take space without adding meaning. The body is written in normal sentences.
+**Why:** The subject is short, and articles take space without adding meaning. The body is written in normal sentences.
 
 | Fails | Passes |
 | --- | --- |
@@ -443,7 +443,7 @@ Options:
 
 ### `american-english`
 
-**Why:** code is mostly written in American English (`color`, `center`). With one spelling everywhere, a search finds everything.
+**Why:** Code is mostly written in American English (`color`, `center`). With one spelling everywhere, a search finds everything.
 
 | Fails | Passes |
 | --- | --- |
@@ -452,15 +452,15 @@ Options:
 
 Options:
 
-- `ignore`: text to leave alone, such as a product named with a British spelling: `{ ignore: ['Colour Lovers'] }`.
-- `add`: more spellings to refuse, as regular expressions.
-- `patterns`: replaces the British spellings.
+- `ignore`: text to leave alone, such as a product named with a British spelling: `{ ignore: ['Colour Lovers'] }`
+- `add`: more spellings to refuse, as regular expressions
+- `patterns`: replaces the British spellings
 
-A project that writes British English turns this rule off; there is no British counterpart yet.
+A project that writes British English turns this rule off. There is no British counterpart yet.
 
 ### `writing-style`
 
-**Why:** when times, dates, and abbreviations are written one way everywhere, the history reads as if one person wrote it.
+**Why:** When times, dates, and abbreviations are written one way everywhere, the history reads as if one person wrote it.
 
 | Switch | Fails | Passes |
 | --- | --- | --- |
@@ -487,7 +487,7 @@ A project that writes British English turns this rule off; there is no British c
 | `ranges` | 10–20 | 10-20 |
 | `ellipses` | … | ... |
 
-The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. Web addresses and footers such as `Co-authored-by` are left alone too. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". "It is" is left alone, since it can't always be shortened: "leave it as it is". So are ordinals that belong to a date, a century, or a name, such as "5th Avenue".
+The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. Web addresses and footers such as `Co-authored-by` are left alone too. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". _It is_ is left alone, since it can't always be shortened: "leave it as it is". So are ordinals that belong to a date, a century, or a name, such as "5th Avenue".
 
 A commit message is plain text, so it shows the marks of italics and bold as they are. The name of a button goes in quotation marks there: `fix: align "Send" button`.
 
@@ -495,7 +495,7 @@ This is the [writing style](https://github.com/tedem/.github/blob/main/CONTRIBUT
 
 ### `serial-comma`
 
-**Why:** the comma before the last "and" shows where one item ends and the next begins.
+**Why:** The comma before the last _and_ shows where one item ends and the next begins.
 
 | Fails | Passes |
 | --- | --- |
@@ -576,13 +576,13 @@ Options:
 
 ### `first-commit`
 
-**Why:** the first commit of a repository adds everything at once, so no description fits it. One fixed name saves the thought, and all your projects start the same way.
+**Why:** The first commit of a repository adds everything at once, so no description fits it. One fixed name saves the thought, and all your projects start the same way.
 
 | Fails | Passes |
 | --- | --- |
 | `chore: initial commit` | `chore: init` |
 
-Only the first commit is checked. `chore: init` is only the default; choose your own:
+Only the first commit is checked. `chore: init` is only the default. Choose your own:
 
 ```js
 'first-commit': [2, 'always', { headers: ['feat: first light'] }],
@@ -594,13 +594,13 @@ Options:
 
 ### `release-type`
 
-**Why:** when every release commit looks the same, people and scripts find the releases in the history at once.
+**Why:** When every release commit looks the same, people and scripts find the releases in the history at once.
 
 | Fails | Passes |
 | --- | --- |
 | `build: release 1.4.0` | `chore: release 1.4.0` |
 
-A release commit is one whose subject is "release" and a version, so `fix: release lock after timeout` is left alone. The `(#12)` that GitHub adds on a squash merge may follow it.
+A release commit is one whose subject is the word _release_ and a version, so `fix: release lock after timeout` is left alone. The `(#12)` that GitHub adds on a squash merge may follow it.
 
 Options:
 
@@ -608,7 +608,7 @@ Options:
 
 ### `release-matches-version`
 
-**Why:** a release commit with the wrong number, or one made before the version was changed, leads to a wrong tag and a wrong package.
+**Why:** A release commit with the wrong number, or one made before the version was changed, leads to a wrong tag and a wrong package.
 
 With `"version": "1.4.0"` in `package.json`:
 
@@ -616,22 +616,22 @@ With `"version": "1.4.0"` in `package.json`:
 | --- | --- |
 | `chore: release 1.5.0` | `chore: release 1.4.0` |
 
-The version is read as the commit leaves it, from `package.json`, `composer.json`, `pyproject.toml`, `Cargo.toml`, `pubspec.yaml` or `mix.exs`. A project without a version in them passes, and so does a release with a scope, which names one package of several.
+The version is read as the commit leaves it, from `package.json`, `composer.json`, `pyproject.toml`, `Cargo.toml`, `pubspec.yaml`, or `mix.exs`. A project without a version in them passes, and so does a release with a scope, which names one package of several.
 
 Options:
 
-- `manifests`: replaces the files to read, as paths from the root of the repository.
+- `manifests`: replaces the files to read, as paths from the root of the repository
 
 ### `version-verb`
 
-**Why:** with one verb for new versions, a search for "bump" lists every one of them, and "update" stays free for other changes.
+**Why:** With one verb for new versions, a search for _bump_ lists every one of them, and _update_ stays free for other changes.
 
 | Fails | Passes |
 | --- | --- |
 | ``build: update `vite` to 7.1.0`` | ``build: bump `vite` to 7.1.0`` |
 | `build: upgrade dependencies` | `build: bump dependencies` |
 
-Only `build` commits about a version, or about packages as a whole, are checked. ``build: update `tsconfig.json` `` passes, and so does "downgrade".
+Only `build` commits about a version, or about packages as a whole, are checked. ``build: update `tsconfig.json` `` passes, and so does _downgrade_.
 
 Options:
 
@@ -640,7 +640,7 @@ Options:
 
 ### `plain-version`
 
-**Why:** `^7.1.0` is a range and `v7.1.0` a tag. A message is about the version that was installed or released, so it has the number alone.
+**Why:** `^7.1.0` is a range, and `v7.1.0` is a tag. A message is about the version that was installed or released, so it has the number alone.
 
 | Fails | Passes |
 | --- | --- |
@@ -658,40 +658,40 @@ Options:
 
 ### `type-fits-verb`
 
-**Why:** in `feat: fix login`, the type promises something new and the verb repairs something old. One of them is wrong.
+**Why:** In `feat: fix login`, the type promises something new, and the verb repairs something old. One of them is wrong.
 
 | Fails | Passes |
 | --- | --- |
 | `feat: fix login` | `fix: fix login` |
 | `fix: refactor user model` | `refactor: refactor user model` |
 
-Few verbs belong to one type, so the list is short: "fix", "refactor", "bump" (`build`) and "document" (`docs`). Only `feat`, `fix`, `perf` and `refactor` are held to it: a mistake in a test is fixed in a `test` commit.
+Few verbs belong to one type, so the list is short: _fix_, _refactor_, _bump_ (`build`), and _document_ (`docs`). Only `feat`, `fix`, `perf`, and `refactor` are held to it: A mistake in a test is fixed in a `test` commit.
 
 Options:
 
-- `add`: verbs added to the list, each with its type: `{ add: { introduce: 'feat' } }`.
-- `verbs`: replaces the list.
-- `free`: replaces the types that may go with any verb.
+- `add`: verbs added to the list, each with its type: `{ add: { introduce: 'feat' } }`
+- `verbs`: replaces the list
+- `free`: replaces the types that may go with any verb
 
 ### `one-change`
 
-**Why:** two changes in one commit cannot be reverted, or listed in a changelog, one without the other.
+**Why:** Two changes in one commit can't be reverted, or listed in a changelog, one without the other.
 
 | Fails | Passes |
 | --- | --- |
 | `fix: close menu after click and add search` | `fix: close menu after click` |
 
-It looks for a second verb after "and". That is a guess from the words alone, so the strict preset only warns. "show and hide menu" and "add search and filter" pass.
+It looks for a second verb after _and_. That's a guess from the words alone, so the strict preset only warns. Subjects such as "show and hide menu" and "add search and filter" pass.
 
 Options:
 
-- `add`: verbs added to those that start a second change.
-- `remove`: verbs taken out of them.
-- `verbs`: replaces them.
+- `add`: verbs added to those that start a second change
+- `remove`: verbs taken out of them
+- `verbs`: replaces them
 
 ### `revert-names-commit`
 
-**Why:** whoever reads a revert wants to see what was undone. The hash takes them there.
+**Why:** Whoever reads a revert wants to see what was undone. The hash takes them there.
 
 ```text
 revert: add header
@@ -707,7 +707,7 @@ Options:
 
 ### `no-agent-credit`
 
-**Why:** some AI agents add themselves to a commit as an author. The person who makes the commit answers for it, and a project may want only people in that place.
+**Why:** Some AI agents add themselves to a commit as an author. The person who makes the commit answers for it, and a project may want only people in that place.
 
 | Fails | Passes |
 | --- | --- |
@@ -718,12 +718,12 @@ Only lines that give credit are read, so a message may be about an agent. Bots s
 
 Options:
 
-- `add`: more agents to refuse, as names or regular expressions.
-- `agents`: replaces the agents.
+- `add`: more agents to refuse, as names or regular expressions
+- `agents`: replaces the agents
 
 ## Adapting to other stacks
 
-The `app`, `tests` and `build` kinds are the ones most worth changing. Some starting points:
+The `app`, `tests`, and `build` kinds are the ones most worth changing. Some starting points:
 
 A TypeScript library, with tests beside the code:
 
@@ -779,16 +779,16 @@ export default {
 };
 ```
 
-The checks behind the rules (`typeProblem`, `verbProblem`, `nameProblem` and the others) are exported as plain functions, with TypeScript types for every option.
+The checks behind the rules (`typeProblem`, `verbProblem`, `nameProblem`, and the others) are exported as plain functions, with TypeScript types for every option.
 
 ## What stays with whoever writes the message
 
-The rules catch what the message and the changed files can show. Some choices they cannot make:
+The rules catch what the message and the changed files can show. Some choices they can't make:
 
-- which of `feat`, `fix`, `refactor` and `perf` fits: all four change the app's code, and only the author knows whether the change is new, a repair, the same behavior in other code, or the same behavior made faster
+- which of `feat`, `fix`, `refactor`, and `perf` fits: All four change the app's code, and only the author knows whether the change is new, a repair, the same behavior in other code, or the same behavior made faster
 - whether a `style` commit is formatting only
 - whether a commit that does two things should be two commits
-- whether a body says something the diff cannot, and whether the rest of the subject reads well
+- whether a body says something the diff can't, and whether the rest of the subject reads well
 
 The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) show the style the strict preset was written for.
 
@@ -799,7 +799,7 @@ Other plugins check parts of a message from other angles, and work alongside thi
 - [`commitlint-plugin-tense`](https://www.npmjs.com/package/commitlint-plugin-tense) and [`@ngx-devs/commitlint-plugin-imperative`](https://www.npmjs.com/package/@ngx-devs/commitlint-plugin-imperative) check the mood of the subject with natural language tools, instead of a verb list.
 - [`commitlint-plugin-cspell`](https://www.npmjs.com/package/commitlint-plugin-cspell) checks spelling against a dictionary.
 
-None of them checks the type against the changed files, names, code in backticks or the origin of a change.
+None of them checks the type against the changed files, names, code in backticks, or the origin of a change.
 
 ## License
 

@@ -1,6 +1,6 @@
-// The rules of the plugin over `@commitlint/config-conventional`, each a switch of its own: `[2]`
-// is an error, `[1]` a warning and `[0]` off. The rules at the end are matters of house style, so
-// they start off; the strict preset turns them on.
+// The general preset: the rules of the plugin on top of `@commitlint/config-conventional`. Each
+// rule has a switch of its own: `[2]` is an error, `[1]` is a warning, and `[0]` is off. The rules
+// at the end are matters of house style, so they're off here, and the strict preset turns them on.
 import plugin from './index.js';
 
 export default {

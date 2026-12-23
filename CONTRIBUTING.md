@@ -1,6 +1,6 @@
 # Contributing
 
-The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) hold here: signing, commit messages, types, branches, pull requests and releases. This file adds only what this package needs.
+The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) hold here: signing, commit messages, writing style, types, branches, pull requests, and releases. This file adds only what this package needs.
 
 ## Setup
 
@@ -10,10 +10,10 @@ npm install
 
 Run both before each commit:
 
-- `npm test`: the tests, with Vitest.
-- `npm run types:check`: the type check of the JSDoc in `src/` and the types in `types/`.
+- `npm test`: the tests, with Vitest
+- `npm run types:check`: the type check of the JSDoc in `src/` and the types in `types/`
 
-A new rule or option comes with tests in `test/`, its types in `types/`, and its section in `README.md`. A new rule is also listed in `src/config.js`, switched off there if it is a matter of house style, and on in `src/config-strict.js`.
+A new rule or option comes with tests in `test/`, its types in `types/`, and its section in `README.md`. A new rule is also listed in `src/config.js`, switched off there if it's a matter of house style, and on in `src/config-strict.js`.
 
 ## Commit messages
 
@@ -27,7 +27,7 @@ echo "fix: keep dotfiles in file names" | COMMIT_FILES="src/checks.js test/check
 
 The shared rules decide. Here, "whoever uses the project" is someone whose commits the rules check:
 
-- A new rule, option or word in a default list (a verb, a name, a British spelling) is `feat`: a rule accepts or refuses something it did not before.
+- A new rule, option, or word in a default list (a verb, a name, or a British spelling) is `feat`: A rule accepts or refuses something it didn't before.
 - A rule that passed a message it should refuse, or refused one it should pass, is `fix`. So is a default that was wrong.
 - A removed or renamed rule or option is breaking, since a config has to change for it.
 

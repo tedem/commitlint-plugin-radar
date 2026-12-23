@@ -1,5 +1,6 @@
-// The whole house style: every rule of the plugin, plus the form of the message. A warning for a
-// scope, a header of at most 50 characters, and a body wrapped like Git's own messages.
+// The strict preset: the whole house style. It turns on every rule of the plugin and checks the
+// form of the message too: It warns about a scope, and it allows at most 50 characters in the
+// header, not counting the "(#12)" of a squash merge, and at most 72 in each line of the body.
 import config from './config.js';
 
 export default {
@@ -10,7 +11,7 @@ export default {
     'code-in-backticks': [2, 'always', { more: true }],
     'packages-in-backticks': [2, 'always'],
     'writing-style': [2, 'always'],
-    // A guess from the words alone, so it only warns.
+    // The words alone don't always show what is a list, so this rule only warns.
     'serial-comma': [1, 'always'],
     // The words alone don't always show what a number belongs to, so this rule only warns.
     'numbers-in-words': [1, 'always'],
@@ -24,7 +25,7 @@ export default {
     'version-verb': [2, 'always'],
     'plain-version': [2, 'always'],
     'type-fits-verb': [2, 'always'],
-    // A guess from the words alone, so it only warns.
+    // A verb after "and" isn't always a second change, so this rule only warns.
     'one-change': [1, 'always'],
     'revert-names-commit': [2, 'always'],
     'no-agent-credit': [2, 'always'],

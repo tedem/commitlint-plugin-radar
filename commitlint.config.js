@@ -2,7 +2,8 @@
 export default {
   extends: ['./src/config-strict.js'],
   rules: {
-    // A JavaScript library: its code and types, its tests, and its tooling.
+    // This is a JavaScript library, so its files aren't where the defaults expect those of a
+    // Laravel app.
     'type-fits-files': [
       2,
       'always',

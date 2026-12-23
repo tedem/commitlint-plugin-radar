@@ -5,8 +5,8 @@ import picomatch from 'picomatch';
 /** @typedef {import('../types/index.js').ChangedFile} ChangedFile */
 
 /**
- * A test of whether a path matches a list of patterns: globs, where a leading `!` excludes,
- * and regular expressions.
+ * Returns a function that tells whether a path matches a list of patterns. A pattern is a glob,
+ * where a leading `!` excludes, or a regular expression.
  *
  * @param {Pattern[]} patterns
  * @returns {(path: string) => boolean}
@@ -26,12 +26,12 @@ export function matcher(patterns) {
 }
 
 /**
- * The commit named in `COMMIT_REF`, whose own files are judged instead of the staged ones: to
- * check the message of a commit already made. Throws when the name is not a commit, so a typo
- * does not pass unseen.
+ * Returns the commit named in `COMMIT_REF`. Its own files are then judged instead of the staged
+ * ones, so that the message of an earlier commit can be checked. A name that isn't a commit throws
+ * an error, so that a typo doesn't go unseen.
  *
  * @param {string} [cwd] The repository; the current directory by default.
- * @returns {string | null} The commit's full hash, or null when `COMMIT_REF` is not set.
+ * @returns {string | null} The commit's full hash, or null when `COMMIT_REF` isn't set.
  */
 export function commitRef(cwd) {
   const ref = (process.env.COMMIT_REF ?? '').trim();
@@ -52,9 +52,9 @@ export function commitRef(cwd) {
 }
 
 /**
- * Whether the commit is the repository's first: inside a repository that has no commit yet, or,
- * with `COMMIT_REF`, a commit without a parent. The first commit adds everything, so no type
- * fits its files.
+ * Tells whether the commit is the first of its repository: The repository has no commit yet, or the
+ * commit named in `COMMIT_REF` has no parent. The first commit adds everything, so no type fits its
+ * files.
  *
  * @param {string} [cwd] The repository; the current directory by default.
  * @returns {boolean}
@@ -91,9 +91,9 @@ export function isFirstCommit(cwd) {
 }
 
 /**
- * The files the commit changes, with their diffs: those of the commit named in `COMMIT_REF`;
- * else those staged, or, before anything is staged, those named in `COMMIT_FILES`
- * (space-separated) or every change in the working tree.
+ * Returns the files the commit changes, with their diffs. They are the first of these that exist:
+ * those of the commit named in `COMMIT_REF`, the staged files, the files named in `COMMIT_FILES`
+ * (separated by spaces), and every change in the working tree.
  *
  * @param {string} [cwd] The repository; the current directory by default.
  * @returns {ChangedFile[]}
@@ -109,8 +109,8 @@ export function changedFiles(cwd) {
 
   try {
     if (ref !== null) {
-      // A merge is judged by what it brings to its first parent; a rename as a deleted and an
-      // added file, so both paths are judged.
+      // A merge is judged by what it brings to its first parent. A rename counts as a deleted and
+      // an added file, so both paths are judged.
       /** @param {string[]} args */
       const show = (...args) => git('show', '--format=', '--no-renames', '--diff-merges=first-parent', ...args);
 
@@ -127,10 +127,11 @@ export function changedFiles(cwd) {
     const named = (process.env.COMMIT_FILES ?? '').split(/\s+/).filter(Boolean);
     const paths = named.length > 0 ? named : [...lines(git('diff', 'HEAD', '--name-only')), ...untracked];
 
-    // A new file is all new lines: never only comments.
+    // Git shows no diff for an untracked file. It's new, so it never counts as a change to comments
+    // only.
     return paths.map((path) => ({ path, diff: untracked.has(path) ? '+new file' : git('diff', 'HEAD', '--', path) }));
   } catch {
-    // Outside a repository, or before its first commit: nothing to compare with.
+    // Outside a repository, or before its first commit, there is nothing to compare with.
     return [];
   }
 }
