@@ -258,6 +258,18 @@ describe('the presets', () => {
     expect(await warnings('build: drop lint, test and build tools', config)).toEqual([]);
   });
 
+  it('leave web addresses alone', async () => {
+    write('app/Models/Post.php', 'changed\n');
+    git('add', '.');
+
+    const own = { rules: { 'names-spelled-by-makers': [2, 'always', { add: ['Bluesky'] }] } };
+
+    for (const preset of [config, strict, { ...config, ...own }, { ...strict, ...own }]) {
+      expect(await errors('fix: close menu\n\nSee https://github.com/a and http://b.example.', preset)).toEqual([]);
+      expect(await errors('fix: send visitors to https', preset)).toEqual(['names-spelled-by-makers']);
+    }
+  });
+
   it('let every rule of the plugin be turned off', async () => {
     const off = Object.fromEntries(Object.keys(rules).map((rule) => [rule, [0]]));
     write('README.md', 'changed\n');

@@ -39,6 +39,9 @@ const left = (ignore) =>
  */
 const ignored = (text, ignore = []) => ignore.length > 0 && new RegExp(left(ignore), 'i').test(text);
 
+/** Finds an address on the web, or only its start: "https://". */
+const LINK = String.raw`\b[a-z][\w+.-]*://[^\s<>\`]*`;
+
 /**
  * A message without what the prose rules do not check: text in backticks, which is code, and
  * what the option `ignore` names.
@@ -220,7 +223,8 @@ export function verbProblem(subject, options = {}) {
 }
 
 /**
- * Why a product or tool name is spelled differently from its maker, or null.
+ * Returns which name of a product or tool isn't spelled the way its maker spells it, or null. An
+ * address on the web isn't read: "https://github.com" is right as it is.
  *
  * @param {string} text Header and body.
  * @param {import('../types/index.js').NamesSpelledByMakersOptions} [options]
@@ -236,7 +240,7 @@ export function nameProblem(text, options = {}) {
   // A slash-joined name with a part not on the list (`shadcn/ui`, `laravel/fortify`) is one
   // name, spelled the way its own maker spells it; a pair of known names (`HTML/CSS`) is not.
   const words =
-    prose(text, options.ignore)
+    prose(text.replace(new RegExp(LINK, 'gi'), ' '), options.ignore)
       .replace(/[\w+-]+(?:\/[\w+-]+)+/g, (compound) =>
         compound.split('/').every((part) => known(part)) ? compound.replaceAll('/', ' ') : ' ',
       )

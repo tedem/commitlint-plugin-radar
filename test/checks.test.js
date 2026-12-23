@@ -536,6 +536,23 @@ describe('packageProblem', () => {
   });
 });
 
+describe('web addresses in nameProblem', () => {
+  it('are left alone, and the words around them are not', () => {
+    for (const text of [
+      'See https://github.com/tedem/php for more.',
+      'See http://example.com, (https://example.com/api), and `https://example.com/api`.',
+      'Send http:// to https://.',
+    ]) {
+      expect(nameProblem(text), text).toBeNull();
+      expect(nameProblem(text, { add: ['Bluesky'] }), text).toBeNull();
+    }
+
+    expect(nameProblem('Use https here.')).toContain('"HTTPS"');
+    expect(nameProblem('See https://github.com on github.')).toContain('"GitHub"');
+    expect(nameProblem('See `https://example.com` on github.')).toContain('"GitHub"');
+  });
+});
+
 describe('the suggestions', () => {
   it('give the types that fit the files', () => {
     expect(typeProblem('docs', [change('app/Models/Post.php')])).toContain('(these fit: feat, fix, refactor, perf)');

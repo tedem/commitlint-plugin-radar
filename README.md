@@ -276,7 +276,7 @@ Options:
 | `feat: add github login` | `feat: add GitHub login` |
 | `fix: keep order in postgres` | `fix: keep order in PostgreSQL` |
 
-The list has the names of a Laravel stack and common acronyms (JSON, URL, HTTP, SQL). Names that are also everyday words, such as React or Resend, are left out, so "react to clicks" passes. A name with a slash that is not all on the list, such as `shadcn/ui`, is left to its own maker.
+The list has the names of a Laravel stack and common acronyms (JSON, URL, HTTP, SQL). Names that are also everyday words, such as React or Resend, are left out, so "react to clicks" passes. A name with a slash that is not all on the list, such as `shadcn/ui`, is left to its own maker. Web addresses, such as `https://github.com`, aren't read.
 
 Options:
 
