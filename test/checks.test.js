@@ -135,7 +135,7 @@ describe('typeProblem', () => {
   it('names at most three files', () => {
     const files = ['a.php', 'b.php', 'c.php', 'd.php'].map((path) => change(path));
 
-    expect(typeProblem('build', files)).toContain('build is for dependencies and build tooling only, but this commit changes: a.php, b.php, c.php, … (');
+    expect(typeProblem('build', files)).toContain('build is for dependencies and build tooling only, but this commit changes: a.php, b.php, c.php, ... (');
   });
 
   it('keeps feat, fix and perf to what the app does', () => {
@@ -525,7 +525,7 @@ describe('packageProblem', () => {
   const packages = ['laravel/framework', '@types/node', 'date-fns', 'vite', 'react'];
 
   it('finds names no ordinary word looks like, anywhere', () => {
-    expect(packageProblem('drop date-fns from bundle', '', packages)).toContain('write `date-fns`');
+    expect(packageProblem('drop date-fns from bundle', '', packages)).toContain('Write `date-fns`');
     expect(packageProblem('keep build', 'It needs laravel/framework, and (@types/node).', packages)).toContain(
       '`laravel/framework`',
     );
@@ -534,7 +534,7 @@ describe('packageProblem', () => {
   });
 
   it('finds plain names only where their version changes', () => {
-    expect(packageProblem('bump vite to 7.1.0', '', packages)).toContain('write `vite`, not "vite"');
+    expect(packageProblem('bump vite to 7.1.0', '', packages)).toContain('Write `vite`, not "vite"');
     expect(packageProblem('downgrade vite and react', '', packages)).toContain('`vite`');
     expect(packageProblem('react to clicks on map', '', packages)).toBeNull();
     expect(packageProblem('bump Vite to 7.1.0', '', packages)).toBeNull();
@@ -652,8 +652,8 @@ describe('the suggestions', () => {
   });
 
   it('give code in backticks, and the whole header of a new version', () => {
-    expect(codeProblem('serve robots.txt', '')).toContain('write `robots.txt`, not "robots.txt"');
-    expect(codeProblem('read settings (config.php)', '')).toContain('write `config.php`');
+    expect(codeProblem('serve robots.txt', '')).toContain('Write `robots.txt`, not "robots.txt"');
+    expect(codeProblem('read settings (config.php)', '')).toContain('Write `config.php`');
     expect(versionProblem('build', 'update `vite` to 7.1.0')).toContain('"build: bump `vite` to 7.1.0"');
   });
 });
@@ -974,11 +974,11 @@ describe('more kinds of code in codeProblem', () => {
 
 describe('commaProblem', () => {
   it('asks for the comma before the last item', () => {
-    expect(commaProblem('fix: align menu, cards and footer')).toContain('write "cards, and footer"');
+    expect(commaProblem('fix: align menu, cards and footer')).toContain('Write "cards, and footer"');
     expect(commaProblem('fix: keep menu\n\nIt closed after a tap, a scroll\nor a swipe.')).toContain(
-      'write "a scroll, or a"',
+      'Write "a scroll, or a"',
     );
-    expect(commaProblem('docs: explain `a`, `b` and `c`')).toContain('write "`b`, and `c`"');
+    expect(commaProblem('docs: explain `a`, `b` and `c`')).toContain('Write "`b`, and `c`"');
     expect(commaProblem('In admin, menus, cards and tables line up.')).toContain('"cards, and tables"');
   });
 
@@ -1046,17 +1046,17 @@ describe('the option `ignore`', () => {
 
 describe('files and paths in codeProblem', () => {
   it('finds files named without their extension', () => {
-    expect(codeProblem('update README', '')).toContain('write `README.md`, not "README"');
+    expect(codeProblem('update README', '')).toContain('Write `README.md`, not "README"');
     expect(codeProblem('update readme and docs', '')).toContain('`README.md`');
     expect(codeProblem('add dates to CHANGELOG', '')).toContain('`CHANGELOG.md`');
     expect(codeProblem('slim Dockerfile', '')).toContain('`Dockerfile`');
     expect(codeProblem('update `README.md`', '')).toBeNull();
     expect(codeProblem('show license and contributing guide', '')).toBeNull();
-    expect(codeProblem('update README.md', '')).toContain('write `README.md`, not "README.md"');
+    expect(codeProblem('update README.md', '')).toContain('Write `README.md`, not "README.md"');
     expect(codeProblem('update CONTRIBUTING', '')).toContain('`CONTRIBUTING.md`');
     expect(codeProblem('add CODE_OF_CONDUCT', '')).toContain('`CODE_OF_CONDUCT.md`');
     expect(codeProblem('add LICENSE', '')).toContain('`LICENSE`');
-    expect(codeProblem('update `README`', '')).toContain('write `README.md`, not `README`');
+    expect(codeProblem('update `README`', '')).toContain('Write `README.md`, not `README`');
     expect(codeProblem('update `CHANGELOG`', '')).toContain('`CHANGELOG.md`');
     expect(codeProblem('show changelog on page', 'Changelog entries have dates.')).toBeNull();
     expect(codeProblem('update `README`', '', { ignore: ['README'] })).toBeNull();
@@ -1075,7 +1075,7 @@ describe('files and paths in codeProblem', () => {
   it('finds paths', () => {
     expect(codeProblem('move src/checks.js away', '')).toContain('`src/checks.js`');
     expect(codeProblem('clean up src/ first', '')).toContain('`src/`');
-    expect(codeProblem('move admin to /admin.', '')).toContain('write `/admin`, not "/admin"');
+    expect(codeProblem('move admin to /admin.', '')).toContain('Write `/admin`, not "/admin"');
     expect(codeProblem('read ~/.config first', '')).toContain('`~/.config`');
     expect(codeProblem('keep layout', 'See https://example.com/a/b for more.')).toBeNull();
   });
@@ -1118,9 +1118,9 @@ describe('matchProblem', () => {
 
 describe('pairProblem', () => {
   it('finds a type and a verb that disagree', () => {
-    expect(pairProblem('feat', 'fix login')).toContain('use "fix"');
-    expect(pairProblem('fix', 'refactor user model')).toContain('use "refactor"');
-    expect(pairProblem('feat', 'bump `vite` to 7.1.0')).toContain('use "build"');
+    expect(pairProblem('feat', 'fix login')).toContain('Use "fix"');
+    expect(pairProblem('fix', 'refactor user model')).toContain('Use "refactor"');
+    expect(pairProblem('feat', 'bump `vite` to 7.1.0')).toContain('Use "build"');
     expect(pairProblem('fix', 'fix login')).toBeNull();
     expect(pairProblem('fix', 'add missing guard')).toBeNull();
     expect(pairProblem('test', 'fix flaky check')).toBeNull();
@@ -1128,8 +1128,8 @@ describe('pairProblem', () => {
   });
 
   it('takes other verbs and types', () => {
-    expect(pairProblem('fix', 'introduce cache', { add: { introduce: 'feat' } })).toContain('use "feat"');
-    expect(pairProblem('test', 'fix check', { free: [] })).toContain('use "fix"');
+    expect(pairProblem('fix', 'introduce cache', { add: { introduce: 'feat' } })).toContain('Use "feat"');
+    expect(pairProblem('test', 'fix check', { free: [] })).toContain('Use "fix"');
     expect(pairProblem('feat', 'fix login', { verbs: {} })).toBeNull();
     expect(pairProblem('feat', 'fix menu to top', { ignore: ['fix menu'] })).toBeNull();
   });

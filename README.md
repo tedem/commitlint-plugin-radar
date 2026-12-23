@@ -7,8 +7,8 @@
 ```text
 fix: fixed the colour of github button
 
-✖   start with "fix", not "fixed": the subject begins with a verb in the imperative, in lowercase
-✖   write "GitHub", not "github": names keep their makers' spelling
+✖   start with "fix", not "fixed": The subject begins with a verb in the imperative, in lowercase
+✖   write "GitHub", not "github": Names keep their makers' spelling
 ✖   leave out articles (a, an, the), here "the": "fixed colour of github button"
 ✖   write American English: "color", not "colour"
 ```

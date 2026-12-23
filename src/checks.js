@@ -88,7 +88,7 @@ export function typeProblem(type, all, options = {}) {
 
   const fitting = JUDGED.filter((other) => misfit(other, files, options) === null);
 
-  return `${problem} (${fitting.length > 0 ? `these fit: ${fitting.join(', ')}` : 'no type fits them all: split the commit'})`;
+  return `${problem} (${fitting.length > 0 ? `these fit: ${fitting.join(', ')}` : 'no type fits them all: Split the commit'})`;
 }
 
 /**
@@ -133,7 +133,7 @@ function misfit(type, files, options = {}) {
   /** @param {(path: string) => boolean} allowed */
   const outside = (allowed) => paths.filter((path) => !allowed(path));
   /** @param {string[]} found */
-  const named = (found) => found.slice(0, 3).join(', ') + (found.length > 3 ? ', …' : '');
+  const named = (found) => found.slice(0, 3).join(', ') + (found.length > 3 ? ', ...' : '');
   /** @param {string[]} found @param {string} why */
   const say = (found, why) => (found.length === 0 ? null : `${type} ${why}: ${named(found)}`);
   /** @param {((path: string) => boolean) | null} test */
@@ -231,7 +231,7 @@ export function verbProblem(subject, options = {}) {
 
   return verb === null
     ? `start with a verb in the imperative ("add", "fix", "show"), not "${first}"; a verb missing from the list is added with the rule's "add" option`
-    : `start with "${verb}", not "${first}": the subject begins with a verb in the imperative, in lowercase`;
+    : `start with "${verb}", not "${first}": The subject begins with a verb in the imperative, in lowercase`;
 }
 
 /**
@@ -262,7 +262,7 @@ export function nameProblem(text, options = {}) {
     const name = spelling.get(word.toLowerCase()) ?? aliases.get(word.toLowerCase());
 
     if (name !== undefined && word !== name) {
-      return `write "${name}", not "${word}": names keep their makers' spelling`;
+      return `write "${name}", not "${word}": Names keep their makers' spelling`;
     }
   }
 
@@ -304,7 +304,7 @@ export function packageProblem(subject, body, packages, options = {}) {
   const found =
     words(`${subject}\n${body}`).find((word) => marked.has(word)) ?? words(changed).find((word) => plain.has(word));
 
-  return found === undefined ? null : `put package names in backticks: write ${ticked(found)}, not "${found}"`;
+  return found === undefined ? null : `put package names in backticks: Write ${ticked(found)}, not "${found}"`;
 }
 
 /**
@@ -342,7 +342,7 @@ export function codeProblem(subject, body, options = {}) {
       const found = plain.match(pattern);
 
       if (found) {
-        return `put code in backticks: write ${ticked(found[0])}, not "${bare(found[0])}"`;
+        return `put code in backticks: Write ${ticked(found[0])}, not "${bare(found[0])}"`;
       }
     }
 
@@ -350,7 +350,7 @@ export function codeProblem(subject, body, options = {}) {
     const file = plain.match(/(?<![\w./-])[A-Za-z_]+(?![\w/-]|\.\w)/g)?.find((word) => Object.hasOwn(names, word) && names[word]);
 
     if (file !== undefined) {
-      return `call a file by its name, in backticks: write \`${names[file]}\`, not "${file}"`;
+      return `call a file by its name, in backticks: Write \`${names[file]}\`, not "${file}"`;
     }
 
     // The same in backticks, still without its extension: "update `README`".
@@ -359,7 +359,7 @@ export function codeProblem(subject, body, options = {}) {
       .find((name) => Object.hasOwn(names, name) && names[name] && names[name] !== name && !ignored(name, options.ignore));
 
     if (code !== undefined) {
-      return `call a file by its whole name: write \`${names[code]}\`, not \`${code}\``;
+      return `call a file by its whole name: Write \`${names[code]}\`, not \`${code}\``;
     }
 
     // A quotation may be an error message. The code in it is written as on the screen, so it isn't
@@ -661,7 +661,7 @@ export function commaProblem(text, options = {}) {
       ) {
         const end = last.replace(/[.;:!?]+$/, '');
 
-        return `put a comma before the last "${word}" of a list: write "${item}, ${word} ${end}", not "${item} ${word} ${end}"`;
+        return `put a comma before the last "${word}" of a list: Write "${item}, ${word} ${end}", not "${item} ${word} ${end}"`;
       }
     }
   }
@@ -764,7 +764,7 @@ export function breakingProblem(header, raw, options = {}) {
     return 'add "!" after the type of a breaking change';
   }
 
-  return bang && mark === 'never' ? 'leave out "!": the `BREAKING CHANGE:` footer marks the change' : null;
+  return bang && mark === 'never' ? 'leave out "!": The `BREAKING CHANGE:` footer marks the change' : null;
 }
 
 /**
@@ -858,7 +858,7 @@ export function changeProblem(subject, options = {}) {
 
   return second === undefined
     ? null
-    : `"and ${second}" looks like a second change: if it can stand alone, make it a commit of its own`;
+    : `"and ${second}" looks like a second change: If it can stand alone, make it a commit of its own`;
 }
 
 /**
@@ -879,7 +879,7 @@ export function pairProblem(type, subject, options = {}) {
     (options.free ?? defaults.FREE_TYPES).includes(type) ||
     ignored(subject, options.ignore)
     ? null
-    : `the type says "${type}" and the verb says "${verb}": use "${wanted}", or a verb that tells what the ${type} does`;
+    : `the type says "${type}", and the verb says "${verb}": Use "${wanted}", or a verb that tells what the ${type} does`;
 }
 
 /**
