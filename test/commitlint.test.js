@@ -270,6 +270,16 @@ describe('the presets', () => {
     }
   });
 
+  it('leave the spelling of a scope alone', async () => {
+    write('app/Models/Post.php', 'changed\n');
+    git('add', '.');
+
+    for (const preset of [config, strict]) {
+      expect(await errors('fix(ui): close menu', preset)).toEqual([]);
+      expect(await errors('fix(ui): close menu of ui', preset)).toEqual(['names-spelled-by-makers']);
+    }
+  });
+
   it('let every rule of the plugin be turned off', async () => {
     const off = Object.fromEntries(Object.keys(rules).map((rule) => [rule, [0]]));
     write('README.md', 'changed\n');

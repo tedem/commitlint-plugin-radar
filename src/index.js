@@ -61,7 +61,9 @@ const checked = {
   // The first commit has a name of its own, often without a verb: `first-commit` reads it.
   'subject-starts-with-verb': ({ subject }, _when, options) =>
     outcome(subject && !isFirstCommit() ? verbProblem(subject, options) : null),
-  'names-spelled-by-makers': (commit, _when, options) => outcome(nameProblem(text(commit), options)),
+  // The scope is the name of a folder or package, such as `ui`, and is spelled as it is there.
+  'names-spelled-by-makers': ({ header, subject, body }, _when, options) =>
+    outcome(nameProblem(text({ header: subject ?? header, body }), options)),
   'code-in-backticks': ({ subject, body }, _when, options) =>
     outcome(codeProblem(subject ?? '', body ?? '', options)),
   'packages-in-backticks': ({ subject, body }, _when, options) =>
