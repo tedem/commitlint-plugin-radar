@@ -244,6 +244,7 @@ describe('the presets', () => {
       ['build: release 1.4.0', 'release-type'],
       ['build: update `vite` to 7.1.0', 'version-verb'],
       ['revert: add header', 'revert-names-commit'],
+      ['build: drop old tool\n\nIt does not run.', 'writing-style'],
       ['build: bump vitest to 5.1.2', 'packages-in-backticks'],
       ['build: bump `vite` to 7.1.0\n\nCo-authored-by: Claude <noreply@anthropic.com>', 'no-agent-credit'],
     ]) {
@@ -253,6 +254,8 @@ describe('the presets', () => {
     }
 
     expect(await errors('revert: add header\n\nRefs: 76a0823', strict)).toEqual([]);
+    expect(await warnings('build: drop lint, test and build tools', strict)).toEqual(['serial-comma']);
+    expect(await warnings('build: drop lint, test and build tools', config)).toEqual([]);
   });
 
   it('let every rule of the plugin be turned off', async () => {

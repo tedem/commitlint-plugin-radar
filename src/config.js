@@ -17,6 +17,8 @@ export default {
     'american-english': [2, 'always'],
 
     'packages-in-backticks': [0],
+    'writing-style': [0],
+    'serial-comma': [0],
     'first-commit': [0],
     'release-type': [0],
     'release-matches-version': [0],

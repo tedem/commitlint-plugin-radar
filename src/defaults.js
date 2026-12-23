@@ -314,6 +314,88 @@ export const AGENTS = [
  */
 export const ARTICLES = ['a', 'an', 'the'];
 
+/** The number, with its decimals or thousands, that a percentage or a range is made of. */
+const NUMBER = String.raw`\d+(?:[.,:]\d+)*`;
+
+/** A month, whole or shortened, with or without a period. "May" is short already. */
+const MONTH = String.raw`(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|June?|July?|Aug(?:ust)?|Sept?(?:ember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\b\.?`;
+
+/**
+ * What `writing-style` looks for, by kind: a pattern, and how to write what it finds. A pattern may
+ * also find text that is right already, which `write` then gives back as it is.
+ *
+ * @type {Record<import('../types/index.js').StyleKind, { pattern: RegExp, write: (found: string) => string }>}
+ */
+export const STYLE = {
+  times: {
+    pattern: /(?<![\w.:])\d{1,2}(?::\d{2})?\s?(?:[ap]\.\s?m\b\.?|[ap]m\b)/gi,
+    write: (found) => found.replace(/\s?([ap])\.?\s?m\.?$/i, (_, half) => ` ${half.toUpperCase()}M`),
+  },
+  // A month without a day stays whole: "since September 2026".
+  dates: {
+    pattern: new RegExp(String.raw`\b${MONTH}\s\d{1,2}\b|\b\d{1,2}\s${MONTH}(?!\w)`, 'g'),
+    write: (found) => found.replace(/([A-Z][a-z]{2})[a-z]*\.?/, '$1'),
+  },
+  percentages: {
+    pattern: new RegExp(String.raw`(?<![\w.])${NUMBER}(?:\sper\s?cent\b|\s%(?!\s?[\d(]))`, 'gi'),
+    write: (found) => found.replace(/\s.*$/s, '%'),
+  },
+  abbreviations: {
+    pattern: /(?<![\w.])(?:U\.\s?S\.\s?A|U\.\s?S|U\.\s?K|U\.\s?N|E\.\s?U)\b\.?/g,
+    write: (found) => found.replace(/[.\s]/g, ''),
+  },
+  examples: {
+    pattern: /(?<![\w.])e\.\s?g\b\.?/gi,
+    write: (found) => (found.startsWith('E') ? 'For example' : 'for example'),
+  },
+  ok: {
+    pattern: /(?<![\w./-])(?:okay|ok)(?![\w/-]|\.\w)/gi,
+    write: () => 'OK',
+  },
+  // In capitals, as in "MUST NOT" or "DO NOT", the word is stressed on purpose. "Must not" stays
+  // too, since "mustn't" is unusual, and "it is", since it cannot always be shortened ("as it is").
+  contractions: {
+    pattern: /\b(?:(?:do|does|did|is|are|was|were|has|have|had|could|would|should|will)\s+not|cannot)\b(?!-)/gi,
+    write: (found) =>
+      /NOT$/.test(found)
+        ? found
+        : found
+            .replace(/^(w)ill\s+not$/i, "$1on't")
+            .replace(/^(c)annot$/i, "$1an't")
+            .replace(/\s+not$/i, "n't"),
+  },
+  dashes: {
+    pattern: /[^\s—]*(?:(?<=[\w)`"'.,!?])—|—(?=[\w(`"']))[^\s—]*/g,
+    write: (found) => found.replace('—', ' — ').trim(),
+  },
+  ranges: {
+    pattern: new RegExp(String.raw`${NUMBER}%?\s?–\s?\$?${NUMBER}`, 'g'),
+    write: (found) => found.replace(/\s?–\s?/, '-'),
+  },
+  ellipses: {
+    pattern: /…|\.\s\.\s\./g,
+    write: () => '...',
+  },
+};
+
+/**
+ * Words that open a sentence with a phrase of its own, so the comma behind it is no list: "after
+ * login, menu and header stay".
+ */
+export const OPENERS = `after although as at because before besides by during except for from if in inside instead
+  like now on once otherwise outside since so then though to under unless until when whenever where while
+  with within without`.split(/\s+/);
+
+/**
+ * Words that go on with the sentence behind a comma, so what follows is no item of a list: "menu,
+ * which opens and closes".
+ */
+export const CONTINUERS = [
+  ...OPENERS,
+  ...`and between both but either he i it its neither nor not or she that their these they this those we which who
+  whose yet you`.split(/\s+/),
+];
+
 /**
  * The common British spellings, as whole words.
  */

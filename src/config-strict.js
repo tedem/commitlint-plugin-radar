@@ -7,6 +7,9 @@ export default {
   rules: {
     ...config.rules,
     'packages-in-backticks': [2, 'always'],
+    'writing-style': [2, 'always'],
+    // A guess from the words alone, so it only warns.
+    'serial-comma': [1, 'always'],
     'first-commit': [2, 'always'],
     'release-type': [2, 'always'],
     'release-matches-version': [2, 'always'],

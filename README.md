@@ -90,6 +90,8 @@ export default {
 
     // On in the strict preset only
     'packages-in-backticks': [2, 'always'],
+    'writing-style': [2, 'always', { contractions: false }], // one part of a rule off
+    'serial-comma': [1, 'always'],
     'first-commit': [2, 'always', { headers: ['chore: init'] }], // the name you want
     'release-type': [2, 'always'],
     'release-matches-version': [2, 'always'],
@@ -124,7 +126,8 @@ COMMIT_SKIP=code-in-backticks git commit
 | Rule | What `ignore` does |
 | --- | --- |
 | `type-fits-files` | Leaves files out, as globs or regular expressions: `{ ignore: ['CHANGELOG.md'] }` |
-| `names-spelled-by-makers`, `code-in-backticks`, `packages-in-backticks`, `no-change-origin`, `subject-no-articles`, `american-english`, `one-change` | Leaves the text out and still checks the rest of the message |
+| `names-spelled-by-makers`, `code-in-backticks`, `packages-in-backticks`, `no-change-origin`, `subject-no-articles`, `american-english`, `writing-style`, `one-change` | Leaves the text out and still checks the rest of the message |
+| `serial-comma` | Lets a list with the text in its last two items pass |
 | `no-agent-credit` | Lets a line with the text pass |
 | `revert-names-commit` | Lets a message with the text pass |
 | The other rules | Let a header with the text pass |
@@ -155,6 +158,8 @@ These are five of the rules. The table has all of them:
 | [`subject-no-articles`](#subject-no-articles) | _a_, _an_ and _the_ in the subject | on | on |
 | [`american-english`](#american-english) | _colour_, _organise_, _cancelled_ | on | on |
 | [`packages-in-backticks`](#packages-in-backticks) | The name of a package without backticks | off | on |
+| [`writing-style`](#writing-style) | "3 p.m.", "25 percent", "e.g.", "does not" | off | on |
+| [`serial-comma`](#serial-comma) | "code, tables and pictures" | off | warns |
 | [`first-commit`](#first-commit) | A first commit that is not `chore: init`, or the name you choose | off | on |
 | [`release-type`](#release-type) | `build: release 1.4.0` in place of `chore: release 1.4.0` | off | on |
 | [`release-matches-version`](#release-matches-version) | "release 1.4.0" while the project still says 1.3.0 | off | on |
@@ -424,6 +429,37 @@ Options:
 - `patterns`: replaces the British spellings.
 
 A project that writes British English turns this rule off; there is no British counterpart yet.
+
+### `writing-style`
+
+**Why:** when times, dates, and abbreviations are written one way everywhere, the history reads as if one person wrote it.
+
+| Switch | Fails | Passes |
+| --- | --- | --- |
+| `times` | 3 p.m., 3pm | 3 PM |
+| `dates` | December 23, Dec. 23, Sept 5 | Dec 23, Sep 5 |
+| `percentages` | 25 percent | 25% |
+| `abbreviations` | U.S. | US |
+| `examples` | e.g. | for example |
+| `ok` | okay | OK |
+| `contractions` | does not, cannot | doesn't, can't |
+| `dashes` | one—two | one — two |
+| `ranges` | 10–20 | 10-20 |
+| `ellipses` | … | ... |
+
+The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". "It is" is left alone, since it can't always be shortened: "leave it as it is".
+
+This is the [writing style](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) the strict preset was written for. Each part has its own switch: `{ contractions: false }` lets "does not" pass.
+
+### `serial-comma`
+
+**Why:** the comma before the last "and" shows where one item ends and the next begins.
+
+| Fails | Passes |
+| --- | --- |
+| `fix: align menu, cards and footer` | `fix: align menu, cards, and footer` |
+
+The words alone don't always show what is a list, so the strict preset only warns. A sentence that opens with a phrase, such as "after login, menu and header stay", passes, and so does "menu, which opens and closes".
 
 ### `first-commit`
 

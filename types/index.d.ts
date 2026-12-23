@@ -121,6 +121,30 @@ export interface BreakingChangeFooterOptions {
   mark?: 'optional' | 'required' | 'never';
 }
 
+/** The kinds of text `writing-style` looks for. */
+export type StyleKind =
+  | 'times'
+  | 'dates'
+  | 'percentages'
+  | 'abbreviations'
+  | 'examples'
+  | 'ok'
+  | 'contractions'
+  | 'dashes'
+  | 'ranges'
+  | 'ellipses';
+
+/** `false` for a kind of text stops looking for it. */
+export interface WritingStyleOptions extends Partial<Record<StyleKind, boolean>> {
+  /** Text the rule does not read. */
+  ignore?: Pattern[];
+}
+
+export interface SerialCommaOptions {
+  /** Lists with this text in their last two items pass. */
+  ignore?: Pattern[];
+}
+
 export interface FirstCommitOptions {
   /** Headers with this text in them pass. */
   ignore?: Pattern[];
@@ -205,6 +229,8 @@ export interface RuleOptions {
   'breaking-change-footer': BreakingChangeFooterOptions;
   'subject-no-articles': SubjectNoArticlesOptions;
   'american-english': AmericanEnglishOptions;
+  'writing-style': WritingStyleOptions;
+  'serial-comma': SerialCommaOptions;
   'first-commit': FirstCommitOptions;
   'release-type': ReleaseTypeOptions;
   'release-matches-version': ReleaseMatchesVersionOptions;
@@ -258,6 +284,8 @@ export function versionIn(path: string, text: string): string | null;
 export function originProblem(text: string, options?: NoChangeOriginOptions): string | null;
 export function articleProblem(subject: string, options?: SubjectNoArticlesOptions): string | null;
 export function britishProblem(text: string, options?: AmericanEnglishOptions): string | null;
+export function styleProblem(text: string, options?: WritingStyleOptions): string | null;
+export function commaProblem(text: string, options?: SerialCommaOptions): string | null;
 export function breakingProblem(header: string, raw: string, options?: BreakingChangeFooterOptions): string | null;
 export function firstProblem(header: string, options?: FirstCommitOptions): string | null;
 export function isRelease(subject: string): boolean;

@@ -1,4 +1,4 @@
-import type { CodeKind, FilePatterns, Pattern } from './index.js';
+import type { CodeKind, FilePatterns, Pattern, StyleKind } from './index.js';
 
 export const FILES: FilePatterns;
 export const COMMENT: RegExp;
@@ -21,6 +21,9 @@ export const UPSTREAM: Pattern[];
 export const VERSION_VERBS: { verb: string; instead: string[] };
 export const AGENTS: RegExp[];
 export const ARTICLES: string[];
+export const STYLE: Record<StyleKind, { pattern: RegExp; write: (found: string) => string }>;
+export const OPENERS: string[];
+export const CONTINUERS: string[];
 export const BRITISH: RegExp[];
 export const AMERICAN: Record<string, string>;
 export const PAST: Record<string, string>;

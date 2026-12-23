@@ -448,6 +448,107 @@ export function britishProblem(text, options = {}) {
 }
 
 /**
+ * Where a message has text that is written as it is on purpose: code in backticks, a text in
+ * quotation marks, and what the option `ignore` names. Each is a start and an end.
+ *
+ * @param {string} text
+ * @param {Pattern[]} [ignore]
+ * @returns {[number, number][]}
+ */
+const exact = (text, ignore = []) =>
+  ['`[^`]*`', '"(?:[^"\\n]|\\n(?!\\n))*"', '“[^”]*”', ...(ignore.length > 0 ? [left(ignore)] : [])].flatMap((source) =>
+    [...text.matchAll(new RegExp(source, 'gi'))].map(
+      (match) => /** @type {[number, number]} */ ([match.index, match.index + match[0].length]),
+    ),
+  );
+
+/**
+ * Why the message is not written in the house style, or null: how it writes times, dates,
+ * percentages, abbreviations, contractions, and dashes.
+ *
+ * @param {string} text Header and body.
+ * @param {import('../types/index.js').WritingStyleOptions} [options]
+ * @returns {string | null}
+ */
+export function styleProblem(text, options = {}) {
+  const kept = exact(text, options.ignore);
+  const kinds = /** @type {import('../types/index.js').StyleKind[]} */ (Object.keys(defaults.STYLE));
+
+  for (const kind of kinds.filter((kind) => options[kind] !== false)) {
+    const { pattern, write } = defaults.STYLE[kind];
+
+    for (const match of text.matchAll(pattern)) {
+      const end = match.index + match[0].length;
+      // A body is wrapped, so a line may end in the middle of what is found.
+      const found = match[0].replace(/\s+/g, ' ');
+      const right = write(found);
+
+      // A dash may touch code or a quotation; everything else has to stand outside of them.
+      const inside = kept.some(([from, to]) =>
+        kind === 'dashes'
+          ? from <= match.index + match[0].indexOf('—') && match.index + match[0].indexOf('—') < to
+          : from < end && match.index < to,
+      );
+
+      if (right !== found && !inside) {
+        return `write "${right}", not "${found}"`;
+      }
+    }
+  }
+
+  return null;
+}
+
+/** A word of a list, or a piece of code or a quotation in its place. */
+const ITEM = String.raw`(?:\`[^\`]*\`|"[^"]*"|(?!(?:and|or)\b)[^\s,\`"()]+)`;
+
+/** The last two items of a list without a comma between them: ", tables and pictures". */
+const LAST_ITEMS = new RegExp(String.raw`,\s+(${ITEM}(?:\s+${ITEM}){0,2})\s+(and|or)\s+(${ITEM})`, 'gi');
+
+/**
+ * Why a list of three or more has no comma before its last "and" or "or", or null. The words
+ * alone do not always show what is a list, so this is a guess.
+ *
+ * @param {string} text Header and body.
+ * @param {import('../types/index.js').SerialCommaOptions} [options]
+ * @returns {string | null}
+ */
+export function commaProblem(text, options = {}) {
+  // One line for each paragraph and each point of a list, then one for each sentence.
+  const sentences = text
+    .replace(/\n(?!\s*(?:\n|[-*]\s))/g, ' ')
+    .split(/\n|[.;:!?]\s|[()]/)
+    .map((sentence) => sentence.trim());
+
+  for (const sentence of sentences) {
+    const opener = (sentence.match(/^[\w']+/)?.[0] ?? '').toLowerCase();
+
+    for (const match of sentence.matchAll(LAST_ITEMS)) {
+      const [found, item = '', word = '', last = ''] = match;
+      const first = (item.split(/\s+/)[0] ?? '').toLowerCase();
+      const single = !/,\s/.test(sentence.slice(0, match.index));
+      // "Tabs, salt and pepper, and cards": the pair is one item of a longer list.
+      const pair = /^(?:[^,]*,)?\s+(?:and|or)\s/i.test(sentence.slice(match.index + found.length));
+
+      if (
+        !pair &&
+        !defaults.CONTINUERS.includes(first) &&
+        // "Refresh page, add colors and flags": a second change, not a second item.
+        !defaults.SECOND_VERBS.includes(first) &&
+        !(single && defaults.OPENERS.includes(opener)) &&
+        !ignored(found, options.ignore)
+      ) {
+        const end = last.replace(/[.;:!?]+$/, '');
+
+        return `put a comma before the last "${word}" of a list: write "${item}, ${word} ${end}", not "${item} ${word} ${end}"`;
+      }
+    }
+  }
+
+  return null;
+}
+
+/**
  * Why a breaking change is not marked the way it should be, or null: a footer says what breaks
  * and how to move on, and "!" in the header is left open, asked for or refused. The parser makes
  * a note of "!" on its own, so the footer is looked for in the text.

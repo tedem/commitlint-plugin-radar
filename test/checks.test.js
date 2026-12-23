@@ -5,6 +5,7 @@ import {
   britishProblem,
   changeProblem,
   codeProblem,
+  commaProblem,
   creditProblem,
   firstProblem,
   matchProblem,
@@ -15,6 +16,7 @@ import {
   plainProblem,
   releaseProblem,
   revertProblem,
+  styleProblem,
   typeProblem,
   verbProblem,
   versionProblem,
@@ -595,6 +597,102 @@ describe('the suggestions', () => {
     expect(codeProblem('serve robots.txt', '')).toContain('write `robots.txt`, not "robots.txt"');
     expect(codeProblem('read settings (config.php)', '')).toContain('write `config.php`');
     expect(versionProblem('build', 'update `vite` to 7.1.0')).toContain('"build: bump `vite` to 7.1.0"');
+  });
+});
+
+describe('styleProblem', () => {
+  it('gives the text in the house style', () => {
+    for (const [wrong, right] of [
+      ['3 p.m.', '3 PM'],
+      ['3pm', '3 PM'],
+      ['3:30 a.m.', '3:30 AM'],
+      ['Dec. 23', 'Dec 23'],
+      ['December 23', 'Dec 23'],
+      ['September 5', 'Sep 5'],
+      ['Sept 5', 'Sep 5'],
+      ['June 1', 'Jun 1'],
+      ['23 December', '23 Dec'],
+      ['25 percent', '25%'],
+      ['2.5 per cent', '2.5%'],
+      ['25 %', '25%'],
+      ['U.S.', 'US'],
+      ['U.S.A.', 'USA'],
+      ['e.g.', 'for example'],
+      ['E.g.', 'For example'],
+      ['okay', 'OK'],
+      ['does not', "doesn't"],
+      ['Do not', "Don't"],
+      ['will not', "won't"],
+      ['cannot', "can't"],
+      ['one—two', 'one — two'],
+      ['one— two', 'one —'],
+      ['10–20', '10-20'],
+      ['10% – 20', '10%-20'],
+      ['…', '...'],
+      ['. . .', '...'],
+    ]) {
+      expect(styleProblem(`fix: keep menu\n\nHere ${wrong} stands.`), wrong).toContain(`write "${right}`);
+    }
+
+    expect(styleProblem('fix: keep menu\n\nIt does\nnot close.')).toBe('write "doesn\'t", not "does not"');
+    expect(styleProblem('fix: keep menu\n\nSee `a`—it closes.')).toBe('write "`a` — it", not "`a`—it"');
+  });
+
+  it('leaves text alone that is right, or looks alike', () => {
+    for (const text of [
+      'Open from 3 PM to 3:30 PM on Dec 23, 2026.',
+      'It has been there since September 2026, on May 5 and on 2026-12-23.',
+      'It takes 25% of 10-20 pages — for example, in the US...',
+      "It doesn't close, isn't slow, and can't fail. OK.",
+      'MUST NOT and DO NOT are stressed, and it must not change.',
+      'Leave it as it is. It may 5 times or march 3 steps.',
+      'Bump pm2, count 25 percentage points, and read ok.json.',
+      'Take 10 % 3 and mark not-found pages.',
+      'A line that ends in a dash —\nand goes on.',
+      'Does `menu` not close?',
+      'Code `does not`, `3 p.m.` and `a—b` stays.',
+      'The "Okay" button says "it does not work…" and “Dec. 23”.',
+    ]) {
+      expect(styleProblem(text), text).toBeNull();
+    }
+  });
+
+  it('has a switch for each kind, and leaves out what is ignored', () => {
+    expect(styleProblem('It does not close.', { contractions: false })).toBeNull();
+    expect(styleProblem('It does not close at 3pm.', { contractions: false })).toContain('"3 PM"');
+    expect(styleProblem('fix: link Okay Studio', { ignore: ['okay studio'] })).toBeNull();
+    expect(styleProblem('fix: link Okay Studio, okay', { ignore: ['okay studio'] })).toContain('"OK"');
+  });
+});
+
+describe('commaProblem', () => {
+  it('asks for the comma before the last item', () => {
+    expect(commaProblem('fix: align menu, cards and footer')).toContain('write "cards, and footer"');
+    expect(commaProblem('fix: keep menu\n\nIt closed after a tap, a scroll\nor a swipe.')).toContain(
+      'write "a scroll, or a"',
+    );
+    expect(commaProblem('docs: explain `a`, `b` and `c`')).toContain('write "`b`, and `c`"');
+    expect(commaProblem('In admin, menus, cards and tables line up.')).toContain('"cards, and tables"');
+  });
+
+  it('leaves what is no list, or has its comma', () => {
+    for (const text of [
+      'fix: align menu, cards, and footer',
+      'fix: show and hide menu',
+      'After login, menu and header stay.',
+      'It moves the menu, which opens and closes.',
+      'It has tabs, salt and pepper, and cards.',
+      'They share the journal, the profit and loss and the files.',
+      'feat: refresh page, add role colors and flags',
+      'Games, their names and details come from code.',
+      'It holds 1,000 pages and posts.',
+      'It has a menu. Cards, too. Tables and lists stay.',
+      '- menu, cards\n- tables and lists',
+    ]) {
+      expect(commaProblem(text), text).toBeNull();
+    }
+
+    expect(commaProblem('fix: link Earth, Wind and Fire', { ignore: ['Wind and Fire'] })).toBeNull();
   });
 });
 
