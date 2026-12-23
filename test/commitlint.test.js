@@ -232,8 +232,10 @@ describe('the presets', () => {
     expect(await errors('docs(readme): update notes', strict)).toEqual([]);
     expect(await warnings('docs(readme): update notes', strict)).toEqual(['scope-empty']);
     expect(await errors('docs: update notes on every single page of whole site', strict)).toEqual([
-      'header-max-length',
+      'header-length',
     ]);
+    expect(await errors(`docs: update ${'x'.repeat(38)} (#12)`, strict)).toEqual(['header-length']);
+    expect(await errors(`docs: update ${'x'.repeat(37)} (#12)`, strict)).toEqual([]);
   });
 
   it('turn the house rules on in the strict preset only', async () => {
@@ -256,6 +258,36 @@ describe('the presets', () => {
     expect(await errors('revert: add header\n\nRefs: 76a0823', strict)).toEqual([]);
     expect(await warnings('build: drop lint, test and build tools', strict)).toEqual(['serial-comma']);
     expect(await warnings('build: drop lint, test and build tools', config)).toEqual([]);
+  });
+
+  it('change nothing for the general preset with the new house rules', async () => {
+    write('app/Models/Post.php', 'changed\n');
+    git('add', '.');
+
+    for (const [message, rule] of [
+      ['fix: close shop at 3pm', 'writing-style'],
+      ['fix: open shop 10:00 AM-2:00 PM', 'writing-style'],
+      ['fix: close shop at 12:00 PM', 'writing-style'],
+      ['fix: keep posts since Sept 2026', 'writing-style'],
+      ['fix: close menu\n\nIt *never* closed, i.e. it stayed.', 'writing-style'],
+      ['fix: read APP_ENV once', 'code-in-backticks'],
+      ['fix: close menu\n\nCloses #12', 'issue-footer'],
+      ['fix: close menu after click on small phones in admin', 'header-length'],
+    ]) {
+      expect(await errors(message ?? '', config), message).toEqual([]);
+      expect(await warnings(message ?? '', config), message).toEqual([]);
+      expect(await errors(message ?? '', strict), message).toEqual([rule]);
+    }
+
+    expect(await warnings('fix: close menu after 3 clicks', strict)).toEqual(['numbers-in-words']);
+    expect(await warnings('fix: close menu after 3 clicks', config)).toEqual([]);
+
+    const breaking = 'feat: move admin\n\nBREAKING CHANGE: the admin has a new address.';
+
+    expect(await errors(breaking, strict)).toEqual([]);
+    expect(await warnings(breaking, strict)).toEqual(['breaking-change-capital']);
+    expect(await warnings(breaking, config)).toEqual([]);
+    expect(await warnings(breaking.replace('the admin', 'The admin'), strict)).toEqual([]);
   });
 
   it('leave web addresses alone', async () => {

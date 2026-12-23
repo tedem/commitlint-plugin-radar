@@ -49,7 +49,7 @@ export default {
 };
 ```
 
-**The strict preset** turns every rule on. It also keeps the form of the message: a header of at most 50 characters, a body wrapped at 72, a blank line between the parts, and a warning for a scope (`feat(ui): …`).
+**The strict preset** turns every rule on. It also checks the form of the message: It allows at most 50 characters in the header, not counting the `(#12)` that GitHub adds on a squash merge, and at most 72 in each line of the body. It asks for a blank line between the parts, warns about a scope (`feat(ui): ...`), and looks for [more kinds of code](#more-kinds-of-code).
 
 ```js
 export default {
@@ -92,6 +92,10 @@ export default {
     'packages-in-backticks': [2, 'always'],
     'writing-style': [2, 'always', { contractions: false }], // one part of a rule off
     'serial-comma': [1, 'always'],
+    'numbers-in-words': [1, 'always'],
+    'header-length': [2, 'always', { max: 50 }], // the length you want
+    'issue-footer': [2, 'always'],
+    'breaking-change-capital': [1, 'always'],
     'first-commit': [2, 'always', { headers: ['chore: init'] }], // the name you want
     'release-type': [2, 'always'],
     'release-matches-version': [2, 'always'],
@@ -126,9 +130,9 @@ COMMIT_SKIP=code-in-backticks git commit
 | Rule | What `ignore` does |
 | --- | --- |
 | `type-fits-files` | Leaves files out, as globs or regular expressions: `{ ignore: ['CHANGELOG.md'] }` |
-| `names-spelled-by-makers`, `code-in-backticks`, `packages-in-backticks`, `no-change-origin`, `subject-no-articles`, `american-english`, `writing-style`, `one-change` | Leaves the text out and still checks the rest of the message |
+| `names-spelled-by-makers`, `code-in-backticks`, `packages-in-backticks`, `no-change-origin`, `subject-no-articles`, `american-english`, `writing-style`, `numbers-in-words`, `one-change` | Leaves the text out and still checks the rest of the message |
 | `serial-comma` | Lets a list with the text in its last two items pass |
-| `no-agent-credit` | Lets a line with the text pass |
+| `no-agent-credit`, `issue-footer`, `breaking-change-capital` | Lets a line with the text pass |
 | `revert-names-commit` | Lets a message with the text pass |
 | The other rules | Let a header with the text pass |
 
@@ -158,8 +162,12 @@ These are five of the rules. The table has all of them:
 | [`subject-no-articles`](#subject-no-articles) | _a_, _an_ and _the_ in the subject | on | on |
 | [`american-english`](#american-english) | _colour_, _organise_, _cancelled_ | on | on |
 | [`packages-in-backticks`](#packages-in-backticks) | The name of a package without backticks | off | on |
-| [`writing-style`](#writing-style) | "3 p.m.", "25 percent", "e.g.", "does not" | off | on |
+| [`writing-style`](#writing-style) | "3 p.m.", "25 percent", "e.g.", "does not", and more | off | on |
 | [`serial-comma`](#serial-comma) | "code, tables and pictures" | off | warns |
+| [`numbers-in-words`](#numbers-in-words) | "after 3 clicks", "twelve pages" | off | warns |
+| [`header-length`](#header-length) | A header of more than 50 characters | off | on |
+| [`issue-footer`](#issue-footer) | `Closes #12` in place of `Closes: #12` | off | on |
+| [`breaking-change-capital`](#breaking-change-capital) | `BREAKING CHANGE: the page moves.` | off | warns |
 | [`first-commit`](#first-commit) | A first commit that is not `chore: init`, or the name you choose | off | on |
 | [`release-type`](#release-type) | `build: release 1.4.0` in place of `chore: release 1.4.0` | off | on |
 | [`release-matches-version`](#release-matches-version) | "release 1.4.0" while the project still says 1.3.0 | off | on |
@@ -327,6 +335,26 @@ A well-known file is written with its whole name, so `update readme` becomes ``u
 
 Names that are also everyday words, such as "changelog", "license" and "security", count only in capitals.
 
+#### More kinds of code
+
+These are off until you ask for them, and on in the strict preset. `{ more: true }` turns all of them on, and each has its own switch: `{ constants: true }` looks for one kind, and `{ more: true, camelCase: false }` for all but one.
+
+| Switch | Finds | Example |
+| --- | --- | --- |
+| `constants` | Constants and environment variables | `APP_ENV` |
+| `snakeCase` | Names with underscores | `created_at` |
+| `camelCase` | Names with an inner capital | `userId` |
+| `html` | HTML tags and ARIA attributes | `<button>`, `aria-label` |
+| `operators` | Operators | `&&`, `??`, `=>` |
+| `scopedPackages` | Packages with a scope | `@commitlint/cli` |
+| `shortFlags` | Flags of one letter | `-S` |
+| `addresses` | Local addresses | `127.0.0.1`, `localhost:8080` |
+| `tools` | Commands of npm, pnpm, Yarn, Composer, Artisan, Git, and `gh` | `npm install` |
+
+Text in quotation marks, such as an error message, and web addresses are left alone here. So are iPhone, eBay, and macOS.
+
+A config that gives `code-in-backticks` options of its own replaces those of the strict preset, so keep `more: true` in them.
+
 More options:
 
 - `names`: adds to those names or changes them, and `false` takes one out: `{ names: { NEWS: 'NEWS.md', LICENSE: 'LICENSE.md', Makefile: false } }`.
@@ -391,7 +419,7 @@ Options:
 ```text
 feat: move admin to `/admin`
 
-BREAKING CHANGE: bookmarks to `/dashboard` stop working;
+BREAKING CHANGE: Bookmarks to `/dashboard` stop working;
 use `/admin` instead.
 ```
 
@@ -436,20 +464,34 @@ A project that writes British English turns this rule off; there is no British c
 
 | Switch | Fails | Passes |
 | --- | --- | --- |
-| `times` | 3 p.m., 3pm | 3 PM |
+| `times` | 3:30 p.m., 3:30pm | 3:30 PM |
+| `minutes` | 3 PM | 3:00 PM |
+| `timeRanges` | 10:00 AM-2:00 PM | 10:00 AM to 2:00 PM |
+| `noon` | 12:00 PM, 12:00 AM | noon, midnight |
 | `dates` | December 23, Dec. 23, Sept 5 | Dec 23, Sep 5 |
+| `days` | 23 Dec, Dec 23rd | Dec 23 |
+| `months` | Sept 2026 | September 2026 |
+| `years` | On Dec 23, 2026 it opened | On Dec 23, 2026, it opened |
+| `decades` | 1990's | 1990s |
+| `ordinals` | 3rd, twelfth | third, 12th |
+| `millions` | 3,000,000 | 3 million |
 | `percentages` | 25 percent | 25% |
 | `abbreviations` | U.S. | US |
 | `examples` | e.g. | for example |
+| `explanations` | i.e. | that is |
 | `ok` | okay | OK |
 | `contractions` | does not, cannot | doesn't, can't |
+| `unusualContractions` | should've, there'd | should have, there would |
+| `emphasis` | \*never\*, \*\*never\*\* | never |
 | `dashes` | one—two | one — two |
 | `ranges` | 10–20 | 10-20 |
 | `ellipses` | … | ... |
 
-The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". "It is" is left alone, since it can't always be shortened: "leave it as it is".
+The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. Web addresses and footers such as `Co-authored-by` are left alone too. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". "It is" is left alone, since it can't always be shortened: "leave it as it is". So are ordinals that belong to a date, a century, or a name, such as "5th Avenue".
 
-This is the [writing style](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) the strict preset was written for. Each part has its own switch: `{ contractions: false }` lets "does not" pass.
+A commit message is plain text, so it shows the marks of italics and bold as they are. The name of a button goes in quotation marks there: `fix: align "Send" button`.
+
+This is the [writing style](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) the strict preset was written for. Each part has its own switch: `{ contractions: false }` lets "does not" pass, and `{ minutes: false }` lets "3 PM" pass.
 
 ### `serial-comma`
 
@@ -460,6 +502,77 @@ This is the [writing style](https://github.com/tedem/.github/blob/main/CONTRIBUT
 | `fix: align menu, cards and footer` | `fix: align menu, cards, and footer` |
 
 The words alone don't always show what is a list, so the strict preset only warns. A sentence that opens with a phrase, such as "after login, menu and header stay", passes, and so does "menu, which opens and closes".
+
+### `numbers-in-words`
+
+**Why:** Small numbers read more easily as words, and large ones as figures.
+
+| Fails | Passes |
+| --- | --- |
+| `fix: close menu after 3 clicks` | `fix: close menu after three clicks` |
+| `feat: show twelve pages` | `feat: show 12 pages` |
+
+Many numbers keep their figures: measurements, ages, money, versions, steps, and names such as "Python 3". So the rule reads a number only before a thing it knows, such as _files_, _pages_, or _minutes_, and behind an ordinary word. A sentence with another figure of 10 or above passes, since things of the same kind are written alike: "3 of 12 files". It's still a guess from the words alone, so the strict preset only warns.
+
+Options:
+
+- `words`: `false` lets zero through nine be in figures.
+- `figures`: `false` lets 10 and above be in words.
+- `add`: things added to those it knows, in the plural: `{ add: ['invoices'] }`
+- `remove`: things taken out of them
+- `things`: replaces them
+
+### `header-length`
+
+**Why:** A short header fits on one line wherever Git and GitHub show it. The number that GitHub adds on a squash merge isn't part of what you wrote, so it doesn't count.
+
+With `max: 50`:
+
+| Header | Characters that count | Result |
+| --- | --- | --- |
+| ``build: bump `laravel/framework` to 12.1.0`` | 41 | Passes |
+| ``build: bump `laravel/framework` to 12.1.0 (#1234)`` | 41 | Passes |
+| `fix: close menu after click on small phones in admin` | 52 | Fails |
+
+commitlint has a rule of its own, `header-max-length`, which counts the number too. The strict preset turns it off and uses this one, so set the length here: `'header-length': [2, 'always', { max: 72 }]`.
+
+Options:
+
+- `max`: the most characters a header may have. Default: `50`.
+- `number`: `true` counts the number of the squash merge too. Default: `false`.
+
+### `issue-footer`
+
+**Why:** A footer is a word, a colon, and a value. When every issue is named the same way, a search finds them all.
+
+| Fails | Passes |
+| --- | --- |
+| `Closes #12` | `Closes: #12` |
+| `Fixes: #12` | `Closes: #12` |
+| `See #12` | `Refs: #12` |
+
+Only a line with nothing but the word and the numbers is read, so "It fixes #12 on phones" passes.
+
+Options:
+
+- `closes`: the word that closes an issue. `false` stops looking for it. Default: `'Closes'`.
+- `refs`: the word that only points to one. `false` stops looking for it. Default: `'Refs'`.
+
+### `breaking-change-capital`
+
+**Why:** The footer says what breaks in a full sentence, and a full sentence after a colon starts with a capital letter.
+
+| Fails | Passes |
+| --- | --- |
+| `BREAKING CHANGE: the admin moves to a new address.` | `BREAKING CHANGE: The admin moves to a new address.` |
+
+A phrase starts in lowercase, and the words alone don't show which of the two it is, so the strict preset only warns. Text that opens with code in backticks, a quotation mark, a figure, or a name written in lowercase, such as npm, passes.
+
+Options:
+
+- `add`: names added to those that may open a sentence in lowercase: `{ add: ['shadcn'] }`
+- `remove`: names taken out of them
+- `names`: replaces them
 
 ### `first-commit`
 
@@ -532,9 +645,16 @@ Options:
 | Fails | Passes |
 | --- | --- |
 | ``build: bump `vite` to ^7.1.0`` | ``build: bump `vite` to 7.1.0`` |
+| ``build: bump `vite` to `7.1.0` `` | ``build: bump `vite` to 7.1.0`` |
+| ``build: bump `vite` from 6.3.0 to 7.1.0`` | ``build: bump `vite` to 7.1.0`` |
 | `chore: release v1.4.0` | `chore: release 1.4.0` |
 
 Only releases and new versions of packages are checked, so `feat: move client to v2 of API` passes.
+
+Options:
+
+- `backticks`: `true` lets a version be in backticks. Default: `false`.
+- `old`: `true` lets the old version be named too. Default: `false`.
 
 ### `type-fits-verb`
 

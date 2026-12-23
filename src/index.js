@@ -4,14 +4,18 @@ import {
   articleProblem,
   breakingProblem,
   britishProblem,
+  capitalProblem,
   changeProblem,
   codeProblem,
   commaProblem,
   creditProblem,
   firstProblem,
+  issueProblem,
   isRelease,
+  lengthProblem,
   matchProblem,
   nameProblem,
+  numberProblem,
   originProblem,
   packageProblem,
   pairProblem,
@@ -49,6 +53,14 @@ const outcome = (problem) => [problem === null, problem ?? ''];
  */
 const text = ({ header, body }) => `${header ?? ''}\n${body ?? ''}`;
 
+/**
+ * Returns the header and the body with an empty line between them. The rules that read sentences
+ * need it, since the header is a text of its own.
+ *
+ * @param {import('../types/index.js').Commit} commit
+ */
+const paragraphs = ({ header, body }) => `${header ?? ''}\n\n${body ?? ''}`;
+
 /** @type {import('../types/index.js').Plugin['rules']} */
 const checked = {
   // The type follows what the change does, and so the files it changes. The first commit of a
@@ -73,10 +85,14 @@ const checked = {
   'no-change-origin': (commit, _when, options) => outcome(originProblem(text(commit), options)),
   'breaking-change-footer': ({ header, raw }, _when, options) =>
     outcome(breakingProblem(header ?? '', raw ?? '', options)),
+  'breaking-change-capital': ({ raw }, _when, options) => outcome(capitalProblem(raw ?? '', options)),
   'subject-no-articles': ({ subject }, _when, options) => outcome(articleProblem(subject ?? '', options)),
   'american-english': (commit, _when, options) => outcome(britishProblem(text(commit), options)),
-  'writing-style': (commit, _when, options) => outcome(styleProblem(text(commit), options)),
+  'writing-style': (commit, _when, options) => outcome(styleProblem(paragraphs(commit), options)),
+  'numbers-in-words': (commit, _when, options) => outcome(numberProblem(paragraphs(commit), options)),
   'serial-comma': (commit, _when, options) => outcome(commaProblem(text(commit), options)),
+  'header-length': ({ header }, _when, options) => outcome(lengthProblem(header ?? '', options)),
+  'issue-footer': ({ raw }, _when, options) => outcome(issueProblem(raw ?? '', options)),
   'first-commit': ({ header }, _when, options) =>
     outcome(isFirstCommit() ? firstProblem(header ?? '', options) : null),
   'release-type': ({ type, subject }, _when, options) => outcome(releaseProblem(type ?? '', subject ?? '', options)),

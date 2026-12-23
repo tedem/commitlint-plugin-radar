@@ -323,6 +323,9 @@ export function codeProblem(subject, body, options = {}) {
   const kinds = /** @type {import('../types/index.js').CodeKind[]} */ (Object.keys(defaults.CODE_KINDS))
     .filter((kind) => options[kind] !== false)
     .map((kind) => defaults.CODE_KINDS[kind]);
+  const more = /** @type {import('../types/index.js').MoreCodeKind[]} */ (Object.keys(defaults.MORE_CODE_KINDS))
+    .filter((kind) => options[kind] ?? options.more ?? false)
+    .map((kind) => defaults.MORE_CODE_KINDS[kind]);
   const patterns = [
     ...(extensions.length > 0
       ? [new RegExp(`(^|[\\s(])(?:~?[\\w.@-]*/)*\\.?[\\w-]+(\\.[\\w-]+)*\\.(${extensions.join('|')})\\b`)]
@@ -357,6 +360,20 @@ export function codeProblem(subject, body, options = {}) {
 
     if (code !== undefined) {
       return `call a file by its whole name: write \`${names[code]}\`, not \`${code}\``;
+    }
+
+    // A quotation may be an error message. The code in it is written as on the screen, so it isn't
+    // read.
+    const strict = masked(text, options.ignore);
+
+    for (const pattern of more) {
+      const match = strict.match(pattern);
+
+      if (match?.index !== undefined) {
+        const found = text.slice(match.index, match.index + match[0].length);
+
+        return `put code in backticks: Write \`${found}\`, not "${found}"`;
+      }
     }
   }
 
@@ -464,18 +481,38 @@ export function britishProblem(text, options = {}) {
 }
 
 /**
- * Where a message has text that is written as it is on purpose: code in backticks, a text in
- * quotation marks, and what the option `ignore` names. Each is a start and an end.
+ * Finds a footer with a hyphen in its name, such as `Co-authored-by`, in case it's part of the
+ * text.
+ */
+const CREDIT = String.raw`(?<=^|\n)\w+(?:-\w+)+: [^\n]*`;
+
+/**
+ * Returns where a message has text that is exact and has to stay as it is: code in backticks, text
+ * in quotation marks, web addresses, footers such as `Co-authored-by`, and what the option `ignore`
+ * names. Each place is a start and an end.
  *
  * @param {string} text
  * @param {Pattern[]} [ignore]
  * @returns {[number, number][]}
  */
 const exact = (text, ignore = []) =>
-  ['`[^`]*`', '"(?:[^"\\n]|\\n(?!\\n))*"', '“[^”]*”', ...(ignore.length > 0 ? [left(ignore)] : [])].flatMap((source) =>
+  ['`[^`]*`', '"(?:[^"\\n]|\\n(?!\\n))*"', '“[^”]*”', LINK, CREDIT, ...(ignore.length > 0 ? [left(ignore)] : [])].flatMap((source) =>
     [...text.matchAll(new RegExp(source, 'gi'))].map(
       (match) => /** @type {[number, number]} */ ([match.index, match.index + match[0].length]),
     ),
+  );
+
+/**
+ * Replaces each character of the exact text with an "x", so that no rule reads it and everything
+ * else keeps its place.
+ *
+ * @param {string} text
+ * @param {Pattern[]} [ignore]
+ */
+const masked = (text, ignore = []) =>
+  exact(text, ignore).reduce(
+    (plain, [from, to]) => plain.slice(0, from) + plain.slice(from, to).replace(/\S/g, 'x') + plain.slice(to),
+    text,
   );
 
 /**
@@ -497,7 +534,7 @@ export function styleProblem(text, options = {}) {
       const end = match.index + match[0].length;
       // A body is wrapped, so a line may end in the middle of what is found.
       const found = match[0].replace(/\s+/g, ' ');
-      const right = write(found);
+      const right = write(found, options);
 
       // A dash may touch code or a quotation; everything else has to stand outside of them.
       const inside = kept.some(([from, to]) =>
@@ -509,6 +546,74 @@ export function styleProblem(text, options = {}) {
       if (right !== found && !inside) {
         return `write "${right}", not "${found}"`;
       }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns the singular of a word: "file" for "files".
+ *
+ * @param {string} things
+ */
+const singular = (things) =>
+  things
+    .replace(/ies$/, 'y')
+    .replace(/(sh|ch|ss|x)es$/, '$1')
+    .replace(/(?<!s)s$/, '');
+
+/**
+ * Returns which number isn't written the way it should be, or null: Zero through nine are words,
+ * and 10 and above are figures. The words alone don't always show what a number belongs to, so only
+ * one that counts a known thing is read, and only behind an ordinary word. A small figure is right
+ * in a sentence that also has a larger one, since things of the same kind are written alike: "3 of
+ * 12 files".
+ *
+ * @param {string} text Header and body.
+ * @param {import('../types/index.js').NumbersInWordsOptions} [options]
+ * @returns {string | null}
+ */
+export function numberProblem(text, options = {}) {
+  const things = list(defaults.COUNTED, options.things, options.add, options.remove);
+
+  if (things.length === 0) {
+    return null;
+  }
+
+  const many = things.map(escape).join('|');
+  const one = things.map((thing) => escape(singular(thing))).join('|');
+  const before = new Set([...defaults.COUNTERS, ...defaults.VERBS.filter((verb) => !defaults.NUMBERED.includes(verb))]);
+  // An age keeps its figure: "5 years old".
+  const end = String.raw`(?![\w-]|\.\w|\sold\b|\sof\sage\b)`;
+  const figures = new RegExp(String.raw`(?:^|(?<=(?:^|\s)([\w']+)\s))(\d)\s((?:(?<=1\s)(?:${one})|(?:${many}))${end})`, 'gi');
+  const words = new RegExp(String.raw`(?<![\w-]|\b(?:and|or)\s)(${defaults.NUMBERS.slice(10).join('|')})\s((?:${many})${end})`, 'g');
+  // One line for each paragraph and each point of a list, then one for each sentence.
+  // The "(#12)" of a squash merge doesn't count as a larger figure.
+  const [header = '', ...body] = text.split('\n');
+  const sentences = masked([written(header), ...body].join('\n'), options.ignore)
+    .replace(/\n(?!\s*(?:\n|[-*]\s))/g, ' ')
+    .split(/\n|[.;:!?]\s/)
+    .map((sentence) => sentence.trim().replace(/^[-*]\s+/, ''));
+
+  for (const sentence of sentences) {
+    if (options.words !== false && !/\d{2}|\d[.,:]\d|\d[-–]\d/.test(sentence)) {
+      const found = [...sentence.matchAll(figures)].find(
+        ([, word]) => word === undefined || before.has(word) || before.has(word.charAt(0).toLowerCase() + word.slice(1)),
+      );
+
+      if (found) {
+        const number = defaults.NUMBERS[Number(found[2])] ?? '';
+        const right = found.index === 0 ? number.charAt(0).toUpperCase() + number.slice(1) : number;
+
+        return `write zero through nine in words: "${right} ${found[3]}", not "${found[2]} ${found[3]}"`;
+      }
+    }
+
+    const found = options.figures === false ? null : [...sentence.matchAll(words)][0];
+
+    if (found) {
+      return `write 10 and above in figures: "${defaults.NUMBERS.indexOf(found[1] ?? '')} ${found[2]}", not "${found[0]}"`;
     }
   }
 
@@ -558,6 +663,74 @@ export function commaProblem(text, options = {}) {
 
         return `put a comma before the last "${word}" of a list: write "${item}, ${word} ${end}", not "${item} ${word} ${end}"`;
       }
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns why the text of a `BREAKING CHANGE:` footer should start with a capital letter, or null.
+ * A sentence starts with one and a phrase doesn't. The words alone don't show which of the two it
+ * is, so this is a guess. Text that starts with code, a quotation, a figure, or a name with a
+ * capital or a sign in it is right as it is.
+ *
+ * @param {string} raw The whole message.
+ * @param {import('../types/index.js').BreakingChangeCapitalOptions} [options]
+ * @returns {string | null}
+ */
+export function capitalProblem(raw, options = {}) {
+  const names = list(defaults.LOWERCASE_NAMES, options.names, options.add, options.remove);
+  const footers = raw.split('\n').slice(1).join('\n').matchAll(/^BREAKING[ -]CHANGE: +(.*)$/gm);
+
+  for (const [, text = ''] of footers) {
+    const word = text.match(/^([a-z]+(?:['’][a-z]+)?)[,.;:!?]?(?=\s|$)/)?.[1];
+
+    if (word !== undefined && !names.includes(word.replace(/['’]s$/, '')) && !ignored(text, options.ignore)) {
+      return `start a sentence after "BREAKING CHANGE:" with a capital letter: "${word.charAt(0).toUpperCase()}${word.slice(1)}", not "${word}"`;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Returns why the header is too long, or null. Everything in it counts except the number that
+ * GitHub adds on a squash merge, such as "(#12)".
+ *
+ * @param {string} header
+ * @param {import('../types/index.js').HeaderLengthOptions} [options]
+ * @returns {string | null}
+ */
+export function lengthProblem(header, options = {}) {
+  const max = options.max ?? 50;
+  const { length } = options.number ? header : written(header);
+
+  return length <= max || ignored(header, options.ignore)
+    ? null
+    : `shorten the header to at most ${max} characters: It has ${length}`;
+}
+
+/** Finds a line that has only a word and the numbers of issues: "Closes #12". */
+const ISSUES =
+  /^(?:(close[sd]?|fix(?:e[sd])?|resolve[sd]?)|refs?|references|see|related to)(:?)\s+((?:[\w.-]+\/[\w.-]+)?#\d+(?:(?:,\s*|\s+and\s+)(?:[\w.-]+\/[\w.-]+)?#\d+)*)\.?$/i;
+
+/**
+ * Returns which footer doesn't name an issue the way it should, or null. Only a line with nothing
+ * but a word and the numbers is read, so a sentence may name an issue in any way.
+ *
+ * @param {string} raw The whole message.
+ * @param {import('../types/index.js').IssueFooterOptions} [options]
+ * @returns {string | null}
+ */
+export function issueProblem(raw, options = {}) {
+  for (const line of raw.split('\n').slice(1).map((line) => line.trim())) {
+    const found = line.match(ISSUES);
+    const token = found?.[1] ? (options.closes ?? defaults.ISSUE_TOKENS.closes) : (options.refs ?? defaults.ISSUE_TOKENS.refs);
+    const right = `${token}: ${found?.[3]}`;
+
+    if (found && token !== false && line !== right && !ignored(line, options.ignore)) {
+      return `name an issue in a footer as "${right}", not "${line}"`;
     }
   }
 
@@ -629,11 +802,29 @@ export function firstProblem(header, options = {}) {
  * @returns {string | null}
  */
 export function plainProblem(subject, options = {}) {
-  const found = ignored(subject, options.ignore)
-    ? null
-    : subject.match(/^(?:release|(?:bump|downgrade|update|upgrade)\s.*?\b(?:to|from))\s+`?((?:v|\^|~|[<>=]+)\s*(\d[\w.+-]*))/i);
+  if (ignored(subject, options.ignore)) {
+    return null;
+  }
 
-  return found ? `write the version alone: "${found[2]}", not "${found[1]}"` : null;
+  const found = subject.match(/^(?:release|(?:bump|downgrade|update|upgrade)\s.*?\b(?:to|from))\s+`?((?:v|\^|~|[<>=]+)\s*(\d[\w.+-]*))/i);
+
+  if (found) {
+    return `write the version alone: "${found[2]}", not "${found[1]}"`;
+  }
+
+  const ticked = options.backticks
+    ? null
+    : subject.match(/^(?:release|(?:bump|downgrade|update|upgrade)\s.*?\s(?:to|from))\s+(`(\d+(?:\.\d[\w+-]*)+)`)/i);
+
+  if (ticked) {
+    return `write a version without backticks: "${ticked[2]}", not "${ticked[1]}"`;
+  }
+
+  const old = options.old
+    ? null
+    : subject.match(/^(?:bump|downgrade|update|upgrade)\s.*?(\sfrom\s+`?v?\d[\w.+-]*`?)(?=\s+to\s+`?v?\d)/i)?.[1];
+
+  return old ? `leave out the old version: "${subject.replace(old, '')}"` : null;
 }
 
 /**

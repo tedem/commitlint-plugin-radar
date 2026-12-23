@@ -3,14 +3,18 @@ import {
   articleProblem,
   breakingProblem,
   britishProblem,
+  capitalProblem,
   changeProblem,
   codeProblem,
   commaProblem,
   creditProblem,
   firstProblem,
   isRelease,
+  issueProblem,
+  lengthProblem,
   matchProblem,
   nameProblem,
+  numberProblem,
   originProblem,
   packageProblem,
   pairProblem,
@@ -65,6 +69,14 @@ describe('typeProblem', () => {
     expect(typeProblem('docs', [picture])).toBeNull();
     expect(typeProblem('feat', [picture])).toContain('(these fit: docs, chore)');
     expect(typeProblem('docs', [change('public/images/banner.png')])).toContain('public/images/banner.png');
+  });
+
+  it('lets CSS that is only reordered or reindented be style', () => {
+    expect(typeProblem('style', [change('resources/css/app.css')])).toBeNull();
+    expect(pairProblem('style', 'reorder CSS rules')).toBeNull();
+    expect(verbProblem('reorder CSS rules')).toBeNull();
+    expect(verbProblem('indent CSS rules')).toBeNull();
+    expect(verbProblem('reindent CSS rules')).toBeNull();
   });
 
   it('keeps server config out of docs', () => {
@@ -649,15 +661,51 @@ describe('the suggestions', () => {
 describe('styleProblem', () => {
   it('gives the text in the house style', () => {
     for (const [wrong, right] of [
-      ['3 p.m.', '3 PM'],
-      ['3pm', '3 PM'],
+      ['3 p.m.', '3:00 PM'],
+      ['3pm', '3:00 PM'],
+      ['3 PM', '3:00 PM'],
+      ['3:00 p.m.', '3:00 PM'],
+      ['10:00 AM-2:00 PM', '10:00 AM to 2:00 PM'],
+      ['10 a.m. – 2 p.m.', '10:00 AM to 2:00 PM'],
+      ['10-11 AM', '10:00 AM to 11:00 AM'],
+      ['10-2 PM', '10:00 AM to 2:00 PM'],
+      ['9 AM-12 PM', '9:00 AM to noon'],
+      ['12:00 PM', 'noon'],
+      ['12am', 'midnight'],
+      ['12 noon', 'noon'],
+      ['Dec 23rd', 'Dec 23'],
+      ['23rd of December', 'Dec 23'],
+      ['23 December 2026', 'Dec 23, 2026'],
+      ['5 May 2026', 'May 5, 2026'],
+      ['Sept 2026', 'September 2026'],
+      ['Dec. 2026', 'December 2026'],
+      ['Dec 23, 2026', 'Dec 23, 2026,'],
+      ['Dec 23 2026', 'Dec 23, 2026'],
+      ["1990's", '1990s'],
+      ["the 90's", "the '90s"],
+      ['1st', 'first'],
+      ['3rd', 'third'],
+      ['tenth', '10th'],
+      ['twelfth', '12th'],
+      ['twentieth', '20th'],
+      ['twenty-first', '21st'],
+      ['ninety-third', '93rd'],
+      ['3,000,000', '3 million'],
+      ['i.e.', 'that is'],
+      ['I.e.', 'That is'],
+      ["should've", 'should have'],
+      ["there'd", 'there would'],
+      ["mustn't", 'must not'],
+      ['**never**', 'never'],
+      ['*never ever*', 'never ever'],
+      ['_never_', 'never'],
       ['3:30 a.m.', '3:30 AM'],
       ['Dec. 23', 'Dec 23'],
       ['December 23', 'Dec 23'],
       ['September 5', 'Sep 5'],
       ['Sept 5', 'Sep 5'],
       ['June 1', 'Jun 1'],
-      ['23 December', '23 Dec'],
+      ['23 December', 'Dec 23'],
       ['25 percent', '25%'],
       ['2.5 per cent', '2.5%'],
       ['25 %', '25%'],
@@ -686,13 +734,25 @@ describe('styleProblem', () => {
 
   it('leaves text alone that is right, or looks alike', () => {
     for (const text of [
-      'Open from 3 PM to 3:30 PM on Dec 23, 2026.',
+      'Open from 3:00 PM to 3:30 PM on Dec 23, 2026.',
       'It has been there since September 2026, on May 5 and on 2026-12-23.',
       'It takes 25% of 10-20 pages — for example, in the US...',
       "It doesn't close, isn't slow, and can't fail. OK.",
       'MUST NOT and DO NOT are stressed, and it must not change.',
       'Leave it as it is. It may 5 times or march 3 steps.',
       'Bump pm2, count 25 percentage points, and read ok.json.',
+      'On Dec 23, 2026, it opened. It closed on Dec 24, 2026\nNext line, from noon to 2:00 PM.',
+      'It is the first, the 10th, and the 21st try of the 1990s, and the 5th century was before.',
+      "Read 2026's first notes, and 2020's too. It closed after 90's seconds.",
+      'It stands on 5th Avenue since May 1, or the 1st and 15th day of each month.',
+      'It takes a tenth of a second, at the eleventh hour.',
+      'Allow 1,000 rows, 3 million pages, and 1,500,000 posts.',
+      'It ran at 15:00, between 10:00-14:00, on 2026-12-10, and `10-2 PM` stays.',
+      'Match src/* and test/*, **/*.js and *.ts, 2 * 3 * 4, and *args and **kwargs.',
+      'Keep __init__ and snake_case_name, and\n* one point\n* another point.',
+      'See https://a.example/x—y/_next_/3pm and http://b.example/okay for more.',
+      'It closes.\n\nCo-authored-by: Okay Smith <okay@example.com>',
+      "They'd say it should have closed.",
       'Take 10 % 3 and mark not-found pages.',
       'A line that ends in a dash —\nand goes on.',
       'Does `menu` not close?',
@@ -705,9 +765,210 @@ describe('styleProblem', () => {
 
   it('has a switch for each kind, and leaves out what is ignored', () => {
     expect(styleProblem('It does not close.', { contractions: false })).toBeNull();
-    expect(styleProblem('It does not close at 3pm.', { contractions: false })).toContain('"3 PM"');
+    expect(styleProblem('It does not close at 3pm.', { contractions: false })).toContain('"3:00 PM"');
+    expect(styleProblem('It closes at 3pm.', { minutes: false })).toContain('"3 PM"');
+    expect(styleProblem('It closes at 3 PM.', { minutes: false })).toBeNull();
+    expect(styleProblem('Open 10 AM-12 PM.', { minutes: false, noon: false })).toContain('"10 AM to 12 PM"');
+    expect(styleProblem('Since 23 December.', { dates: false })).toContain('"December 23"');
     expect(styleProblem('fix: link Okay Studio', { ignore: ['okay studio'] })).toBeNull();
     expect(styleProblem('fix: link Okay Studio, okay', { ignore: ['okay studio'] })).toContain('"OK"');
+  });
+});
+
+describe('the switches of `writing-style`', () => {
+  it('turn off one kind and no other', () => {
+    for (const [kind, text] of Object.entries({
+      timeRanges: '10:00 AM-2:00 PM',
+      noon: '12:00 PM',
+      minutes: '3 PM',
+      days: 'Dec 23rd',
+      months: 'Sept 2026',
+      years: 'Dec 23 2026',
+      decades: "1990's",
+      ordinals: '3rd',
+      millions: '3,000,000',
+      explanations: 'i.e.',
+      unusualContractions: "should've",
+      emphasis: '**never**',
+    })) {
+      expect(styleProblem(`Here ${text}.`), kind).not.toBeNull();
+      expect(styleProblem(`Here ${text}.`, { [kind]: false }), kind).toBeNull();
+      expect(styleProblem(`Here "${text}" and \`${text}\`.`), kind).toBeNull();
+    }
+  });
+});
+
+describe('numberProblem', () => {
+  it('wants zero through nine in words, and more in figures', () => {
+    expect(numberProblem('fix: close menu after 3 clicks')).toBe(
+      'write zero through nine in words: "three clicks", not "3 clicks"',
+    );
+    expect(numberProblem('fix: close menu after 3 clicks (#12)')).toContain('"three clicks"');
+    expect(numberProblem('It takes 5 minutes.')).toContain('"five minutes"');
+    expect(numberProblem('It shows 0 errors.')).toContain('"zero errors"');
+    expect(numberProblem('It retries after 1 second.')).toContain('"one second"');
+    expect(numberProblem('It works.\n\n3 files changed.')).toContain('"Three files"');
+    expect(numberProblem('feat: show twelve pages')).toContain('"12 pages"');
+  });
+
+  it('leaves everything else alone', () => {
+    for (const text of [
+      'It takes three clicks and 12 pages.',
+      'It changes 3 of 12 files, 5 pages and 20 posts.',
+      'Python 3 files, Node 5 packages, level 5 errors, step 3 of the page, and page 5.',
+      'It has 5 MB, 5 ms, $5, 5%, and version 5.',
+      'It is 5 years old.',
+      'It takes 2.5 seconds, or a 5-minute break.',
+      'Twelve files changed. It has one of the pages.',
+      'The page says "after 3 clicks", and `for 3 pages` stays.',
+      'fix: restore group 2 pages',
+    ]) {
+      expect(numberProblem(text), text).toBeNull();
+    }
+  });
+
+  it('takes other things, and has two switches', () => {
+    expect(numberProblem('It holds 3 ducks.')).toBeNull();
+    expect(numberProblem('It holds 3 ducks.', { add: ['ducks'] })).toContain('"three ducks"');
+    expect(numberProblem('It holds 3 pages.', { remove: ['pages'] })).toBeNull();
+    expect(numberProblem('It holds 3 pages.', { things: ['ducks'] })).toBeNull();
+    expect(numberProblem('It holds 3 pages.', { things: [] })).toBeNull();
+    expect(numberProblem('It holds 3 pages.', { words: false })).toBeNull();
+    expect(numberProblem('It holds twelve pages.', { figures: false })).toBeNull();
+    expect(numberProblem('It holds 3 pages.', { ignore: ['3 pages'] })).toBeNull();
+  });
+});
+
+describe('lengthProblem', () => {
+  const header = `fix: ${'x'.repeat(45)}`;
+
+  it('counts everything but the number of a squash merge', () => {
+    expect(lengthProblem(header)).toBeNull();
+    expect(lengthProblem(`${header} (#12)`)).toBeNull();
+    expect(lengthProblem(`${header}x (#12)`)).toBe('shorten the header to at most 50 characters: It has 51');
+    expect(lengthProblem(`${header} #12`)).toContain('54');
+  });
+
+  it('takes another length, and can count the number', () => {
+    expect(lengthProblem(`${header}x`, { max: 72 })).toBeNull();
+    expect(lengthProblem(`${header} (#12)`, { number: true })).toContain('56');
+    expect(lengthProblem(`${header} long`, { ignore: ['long'] })).toBeNull();
+  });
+});
+
+describe('issueProblem', () => {
+  it('wants a word, a colon, and the number', () => {
+    for (const [wrong, right] of [
+      ['Closes #12', 'Closes: #12'],
+      ['Fixes: #12', 'Closes: #12'],
+      ['resolves #12, #13', 'Closes: #12, #13'],
+      ['refs #12', 'Refs: #12'],
+      ['Related to #12.', 'Refs: #12'],
+    ]) {
+      expect(issueProblem(`fix: close menu\n\n${wrong}`), wrong).toContain(`"${right}"`);
+    }
+  });
+
+  it('leaves what is right, and sentences', () => {
+    for (const text of ['Closes: #12', 'Refs: #12', 'Refs: 76a0823', 'It fixes #12 on phones.', 'Fixes #12 on phones.']) {
+      expect(issueProblem(`fix: close menu\n\n${text}`), text).toBeNull();
+    }
+
+    expect(issueProblem('Closes #12')).toBeNull();
+  });
+
+  it('takes other words', () => {
+    expect(issueProblem('fix: x\n\nFixes: #12', { closes: 'Fixes' })).toBeNull();
+    expect(issueProblem('fix: x\n\nCloses #12', { closes: false })).toBeNull();
+    expect(issueProblem('fix: x\n\nSee #12', { refs: false })).toBeNull();
+  });
+});
+
+describe('capitalProblem', () => {
+  /** @param {string} text */
+  const message = (text) => `feat: move admin\n\nBREAKING CHANGE: ${text}`;
+
+  it('wants a capital letter at the start of a sentence', () => {
+    expect(capitalProblem(message('a project now starts\nwith a link.'))).toBe(
+      'start a sentence after "BREAKING CHANGE:" with a capital letter: "A", not "a"',
+    );
+    expect(capitalProblem(message("it's gone."))).toContain(`"It's"`);
+    expect(capitalProblem('feat: x\n\nBREAKING-CHANGE: use the new page.')).toContain('"Use"');
+  });
+
+  it('leaves what is right, and what keeps its spelling', () => {
+    for (const text of [
+      'A project now starts with a link.',
+      '`/users` now returns text.',
+      '"send" is now "Send".',
+      '“send” is gone.',
+      '3 options are gone.',
+      'npm 10 is needed.',
+      "commitlint's own rule is off.",
+      'iPhone and macOS need an update.',
+      'date-fns is gone.',
+      'https://example.com moves.',
+    ]) {
+      expect(capitalProblem(message(text)), text).toBeNull();
+    }
+
+    expect(capitalProblem('feat: x\n\nIt has a BREAKING CHANGE: a page moves.')).toBeNull();
+    expect(capitalProblem('feat: x\n\nCloses: #12')).toBeNull();
+  });
+
+  it('takes other names', () => {
+    expect(capitalProblem(message('shadcn is gone.'))).toContain('"Shadcn"');
+    expect(capitalProblem(message('shadcn is gone.'), { add: ['shadcn'] })).toBeNull();
+    expect(capitalProblem(message('npm is gone.'), { remove: ['npm'] })).toContain('"Npm"');
+    expect(capitalProblem(message('npm is gone.'), { names: [] })).toContain('"Npm"');
+    expect(capitalProblem(message('old page is gone.'), { ignore: ['old page'] })).toBeNull();
+  });
+});
+
+describe('more kinds of code in codeProblem', () => {
+  const kinds = {
+    constants: 'APP_ENV',
+    snakeCase: 'created_at',
+    camelCase: 'userId',
+    html: '<button>',
+    operators: '&&',
+    scopedPackages: '@commitlint/cli',
+    shortFlags: '-S',
+    addresses: '127.0.0.1',
+    tools: 'npm install',
+  };
+
+  it('are off until they are asked for, each by itself or all at once', () => {
+    for (const [kind, code] of Object.entries(kinds)) {
+      const subject = `keep ${code} in script`;
+
+      expect(codeProblem(subject, ''), kind).toBeNull();
+      expect(codeProblem(subject, '', { [kind]: true }), kind).toContain(`\`${code}\``);
+      expect(codeProblem(subject, '', { more: true }), kind).toContain(`\`${code}\``);
+      expect(codeProblem(subject, '', { more: true, [kind]: false }), kind).toBeNull();
+      expect(codeProblem(`keep "${code}" and \`${code}\``, '', { more: true }), kind).toBeNull();
+    }
+  });
+
+  it('shows the code as it stands in the text', () => {
+    expect(codeProblem('close menu', 'It has <a href="/x"> in it.', { more: true, paths: false })).toContain(
+      '`<a href="/x">`',
+    );
+  });
+
+  it('leave names, versions, and addresses of the web alone', () => {
+    for (const text of [
+      'open on iPhone, iPad, macOS, tvOS, and eBay',
+      'support npm, git, and Composer',
+      'show A/B test & more, or R&D',
+      'see https://example.com/user_id/userId?x=APP_ENV',
+      'bump app to 10.0.0.1',
+      'mail ada@example.com from a well-known non-S host',
+      'It closes.\n\nCo-authored-by: userId <user_id@example.com>',
+      'really?? yes',
+    ]) {
+      expect(codeProblem('close menu', text, { more: true }), text).toBeNull();
+    }
   });
 });
 
@@ -829,6 +1090,18 @@ describe('plainProblem', () => {
     expect(plainProblem('bump `vite` to 7.1.0')).toBeNull();
     expect(plainProblem('move client to v2 of API')).toBeNull();
     expect(plainProblem('bump action to v4', { ignore: ['action'] })).toBeNull();
+  });
+});
+
+describe('backticks and old versions in plainProblem', () => {
+  it('wants a version without backticks, and without the old one', () => {
+    expect(plainProblem('bump `vite` to `7.1.0`')).toContain('"7.1.0", not "`7.1.0`"');
+    expect(plainProblem('release `1.4.0`')).toContain('"1.4.0"');
+    expect(plainProblem('bump `vite` from 6.3.0 to 7.1.0')).toBe('leave out the old version: "bump `vite` to 7.1.0"');
+    expect(plainProblem('set `version` to `1.0.0`')).toBeNull();
+    expect(plainProblem('update login from 5 clicks to 3')).toBeNull();
+    expect(plainProblem('bump `vite` to `7.1.0`', { backticks: true })).toBeNull();
+    expect(plainProblem('bump `vite` from 6.3.0 to 7.1.0', { old: true })).toBeNull();
   });
 });
 

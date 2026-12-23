@@ -1,4 +1,4 @@
-import type { CodeKind, FilePatterns, Pattern, StyleKind } from './index.js';
+import type { CodeKind, FilePatterns, MoreCodeKind, Pattern, StyleKind, WritingStyleOptions } from './index.js';
 
 export const FILES: FilePatterns;
 export const COMMENT: RegExp;
@@ -10,6 +10,7 @@ export const ALIASES: Record<string, string>;
 export const EXTENSIONS: string[];
 export const DOTFILES: string[];
 export const CODE_KINDS: Record<CodeKind, RegExp>;
+export const MORE_CODE_KINDS: Record<MoreCodeKind, RegExp>;
 export const CODE: RegExp[];
 export const FILE_NAMES: Record<string, string>;
 export const VERB_TYPES: Record<string, string>;
@@ -21,7 +22,13 @@ export const UPSTREAM: Pattern[];
 export const VERSION_VERBS: { verb: string; instead: string[] };
 export const AGENTS: RegExp[];
 export const ARTICLES: string[];
-export const STYLE: Record<StyleKind, { pattern: RegExp; write: (found: string) => string }>;
+export const STYLE: Record<StyleKind, { pattern: RegExp; write: (found: string, options?: WritingStyleOptions) => string }>;
+export const NUMBERS: string[];
+export const COUNTED: string[];
+export const COUNTERS: string[];
+export const NUMBERED: string[];
+export const LOWERCASE_NAMES: string[];
+export const ISSUE_TOKENS: { closes: string; refs: string };
 export const OPENERS: string[];
 export const CONTINUERS: string[];
 export const BRITISH: RegExp[];

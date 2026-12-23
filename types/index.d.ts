@@ -53,8 +53,25 @@ export interface NamesSpelledByMakersOptions {
 /** The kinds of code `code-in-backticks` looks for, besides file names. */
 export type CodeKind = 'commands' | 'calls' | 'members' | 'variables' | 'flags' | 'paths';
 
+/** More kinds of code, each looked for only when it, or `more`, is `true`. */
+export type MoreCodeKind =
+  | 'constants'
+  | 'snakeCase'
+  | 'camelCase'
+  | 'html'
+  | 'operators'
+  | 'scopedPackages'
+  | 'shortFlags'
+  | 'addresses'
+  | 'tools';
+
 /** `false` for a kind of code stops looking for it. */
-export interface CodeInBackticksOptions extends Partial<Record<CodeKind, boolean>> {
+export interface CodeInBackticksOptions extends Partial<Record<CodeKind | MoreCodeKind, boolean>> {
+  /**
+   * Whether to look for every kind of `MoreCodeKind`, except those that are `false`. Default:
+   * `false`.
+   */
+  more?: boolean;
   /** Text the rule does not read. */
   ignore?: Pattern[];
   /** `false` stops looking for file names with an extension. */
@@ -121,8 +138,31 @@ export interface BreakingChangeFooterOptions {
   mark?: 'optional' | 'required' | 'never';
 }
 
+export interface BreakingChangeCapitalOptions {
+  /** Footers with this text in their first line pass. */
+  ignore?: Pattern[];
+  /** Replaces the names that may open a sentence in lowercase. */
+  names?: string[];
+  /** Names added to them. */
+  add?: string[];
+  /** Names taken out of them. */
+  remove?: string[];
+}
+
 /** The kinds of text `writing-style` looks for. */
 export type StyleKind =
+  | 'timeRanges'
+  | 'noon'
+  | 'minutes'
+  | 'days'
+  | 'months'
+  | 'years'
+  | 'decades'
+  | 'ordinals'
+  | 'millions'
+  | 'explanations'
+  | 'unusualContractions'
+  | 'emphasis'
   | 'times'
   | 'dates'
   | 'percentages'
@@ -143,6 +183,39 @@ export interface WritingStyleOptions extends Partial<Record<StyleKind, boolean>>
 export interface SerialCommaOptions {
   /** Lists with this text in their last two items pass. */
   ignore?: Pattern[];
+}
+
+export interface NumbersInWordsOptions {
+  /** Text the rule does not read. */
+  ignore?: Pattern[];
+  /** `false` lets zero through nine be in figures. */
+  words?: boolean;
+  /** `false` lets 10 and above be in words. */
+  figures?: boolean;
+  /** Replaces the things that are counted, in the plural. */
+  things?: string[];
+  /** Things added to them. */
+  add?: string[];
+  /** Things taken out of them. */
+  remove?: string[];
+}
+
+export interface HeaderLengthOptions {
+  /** Headers with this text in them pass. */
+  ignore?: Pattern[];
+  /** The most characters a header may have. Default: `50`. */
+  max?: number;
+  /** Whether the "(#12)" that GitHub adds on a squash merge counts too. Default: `false`. */
+  number?: boolean;
+}
+
+export interface IssueFooterOptions {
+  /** Lines with this text in them pass. */
+  ignore?: Pattern[];
+  /** The word that closes an issue; `false` stops looking for it. Default: `'Closes'`. */
+  closes?: string | false;
+  /** The word that only points to one; `false` stops looking for it. Default: `'Refs'`. */
+  refs?: string | false;
 }
 
 export interface FirstCommitOptions {
@@ -169,6 +242,10 @@ export interface ReleaseMatchesVersionOptions {
 export interface PlainVersionOptions {
   /** Subjects with this text in them pass. */
   ignore?: Pattern[];
+  /** Whether a version may be in backticks. Default: `false`. */
+  backticks?: boolean;
+  /** Whether the old version may be named too: "from 6.3.0 to 7.1.0". Default: `false`. */
+  old?: boolean;
 }
 
 export interface TypeFitsVerbOptions {
@@ -227,10 +304,14 @@ export interface RuleOptions {
   'packages-in-backticks': PackagesInBackticksOptions;
   'no-change-origin': NoChangeOriginOptions;
   'breaking-change-footer': BreakingChangeFooterOptions;
+  'breaking-change-capital': BreakingChangeCapitalOptions;
   'subject-no-articles': SubjectNoArticlesOptions;
   'american-english': AmericanEnglishOptions;
   'writing-style': WritingStyleOptions;
   'serial-comma': SerialCommaOptions;
+  'numbers-in-words': NumbersInWordsOptions;
+  'header-length': HeaderLengthOptions;
+  'issue-footer': IssueFooterOptions;
   'first-commit': FirstCommitOptions;
   'release-type': ReleaseTypeOptions;
   'release-matches-version': ReleaseMatchesVersionOptions;
@@ -285,8 +366,12 @@ export function originProblem(text: string, options?: NoChangeOriginOptions): st
 export function articleProblem(subject: string, options?: SubjectNoArticlesOptions): string | null;
 export function britishProblem(text: string, options?: AmericanEnglishOptions): string | null;
 export function styleProblem(text: string, options?: WritingStyleOptions): string | null;
+export function numberProblem(text: string, options?: NumbersInWordsOptions): string | null;
+export function lengthProblem(header: string, options?: HeaderLengthOptions): string | null;
+export function issueProblem(raw: string, options?: IssueFooterOptions): string | null;
 export function commaProblem(text: string, options?: SerialCommaOptions): string | null;
 export function breakingProblem(header: string, raw: string, options?: BreakingChangeFooterOptions): string | null;
+export function capitalProblem(raw: string, options?: BreakingChangeCapitalOptions): string | null;
 export function firstProblem(header: string, options?: FirstCommitOptions): string | null;
 export function isRelease(subject: string): boolean;
 export function releaseProblem(type: string, subject: string, options?: ReleaseTypeOptions): string | null;
