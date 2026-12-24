@@ -540,6 +540,12 @@ export const STYLE = {
         .replace(/^(sha)n['’]t$/i, '$1ll not')
         .replace(/n['’]t$/i, ' not'),
   },
+  // Each mark is found on its own, since the words between two of them may be an exact quotation.
+  // Unlike most kinds, this one holds in every language. A backtick marks code, so it isn't here.
+  quotes: {
+    pattern: /[’‘´“”„«»]/g,
+    write: (found) => (/[’‘´]/.test(found) ? "'" : '"'),
+  },
   // A commit message is plain text, so the asterisks and underscores of Markdown would stay
   // visible.
   emphasis: {

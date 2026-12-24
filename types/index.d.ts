@@ -168,6 +168,7 @@ export type StyleKind =
   | 'millions'
   | 'explanations'
   | 'unusualContractions'
+  | 'quotes'
   | 'emphasis'
   | 'times'
   | 'dates'

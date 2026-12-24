@@ -757,7 +757,7 @@ describe('styleProblem', () => {
       'A line that ends in a dash —\nand goes on.',
       'Does `menu` not close?',
       'Code `does not`, `3 p.m.` and `a—b` stays.',
-      'The "Okay" button says "it does not work…" and “Dec. 23”.',
+      'The "Okay" button says "it does not work…" and "Dec. 23".',
     ]) {
       expect(styleProblem(text), text).toBeNull();
     }
@@ -775,6 +775,54 @@ describe('styleProblem', () => {
   });
 });
 
+describe('typographic marks in styleProblem', () => {
+  it('are reported with the straight form, in every language', () => {
+    for (const [text, right, mark, word] of [
+      ['fix: keep menu\n\nIt doesn’t close.', "' (U+0027)", '’', 'doesn’t'],
+      ['fix: keep menu\n\nIt closes ‘now’ again.', "' (U+0027)", '‘', '‘now’'],
+      ['fix: keep menu\n\nIt doesn´t close.', "' (U+0027)", '´', 'doesn´t'],
+      ['fix: align “Send” button', '" (U+0022)', '“', '“Send”'],
+      ['fix: align ”Send” button', '" (U+0022)', '”', '”Send”'],
+      ['fix: align „Send“ button', '" (U+0022)', '„', '„Send“'],
+      ['fix: align «Send» button', '" (U+0022)', '«', '«Send»'],
+      ['fix: align Send» button', '" (U+0022)', '»', 'Send»'],
+      ['İstanbul’un sayfası açılmıyor.', "' (U+0027)", '’', 'İstanbul’un'],
+      ['Sayfada “Gönder” yazıyor.', '" (U+0022)', '“', '“Gönder”'],
+    ]) {
+      expect(styleProblem(text ?? ''), text).toBe(`write ${right}, not ${mark}: ${word}`);
+    }
+  });
+
+  it('are reported around a quotation, and its words are left alone', () => {
+    for (const [open, close] of ['“”', '„“', '„”', '«»']) {
+      const text = `The page says ${open}it doesn’t open at 3pm…${close} there.`;
+
+      expect(styleProblem(text), text).toContain(`not ${open}: ${open}it`);
+      expect(styleProblem(text, { quotes: false }), text).toBeNull();
+    }
+  });
+
+  it('are left alone in exact text', () => {
+    for (const text of [
+      'Replace `’`, `‘`, `´`, `“`, `”`, `„`, `«`, and `»`, and keep `it’s “so”`.',
+      'The page says "it’s “so” «here»".',
+      'See https://a.example/it’s for more.',
+      'It closes.\n\nCo-authored-by: Pat O’Brien <pat@example.com>',
+      'It\'s "so", and `so` is code.',
+    ]) {
+      expect(styleProblem(text), text).toBeNull();
+    }
+
+    expect(styleProblem('Link L’Atelier and “Foo”.', { ignore: ['L’Atelier', /“Foo”/] })).toBeNull();
+    expect(styleProblem('Link L’Atelier, it’s new.', { ignore: ['L’Atelier'] })).toContain('it’s');
+  });
+
+  it('come after a contraction that has to go, and before a text that is only moved', () => {
+    expect(styleProblem('It should’ve closed.')).toContain('"should have"');
+    expect(styleProblem('It doesn’t—it stays.')).toContain("write ' (U+0027)");
+  });
+});
+
 describe('the switches of `writing-style`', () => {
   it('turn off one kind and no other', () => {
     for (const [kind, text] of Object.entries({
@@ -789,6 +837,7 @@ describe('the switches of `writing-style`', () => {
       millions: '3,000,000',
       explanations: 'i.e.',
       unusualContractions: "should've",
+      quotes: 'don’t',
       emphasis: '**never**',
     })) {
       expect(styleProblem(`Here ${text}.`), kind).not.toBeNull();

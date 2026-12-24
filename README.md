@@ -482,12 +482,15 @@ A project that writes British English turns this rule off. There is no British c
 | `ok` | okay | OK |
 | `contractions` | does not, cannot | doesn't, can't |
 | `unusualContractions` | should've, there'd | should have, there would |
+| `quotes` | don’t, “Send” | don't, "Send" |
 | `emphasis` | \*never\*, \*\*never\*\* | never |
 | `dashes` | one—two | one — two |
 | `ranges` | 10–20 | 10-20 |
 | `ellipses` | … | ... |
 
 The rule reads the header and the body. Text in quotation marks is exact, like code in backticks, so `fix: align "Okay" button` passes. Web addresses and footers such as `Co-authored-by` are left alone too. A word in capitals, as in "DO NOT", is stressed on purpose and passes too. A month without a day stays whole: "since September 2026". _It is_ is left alone, since it can't always be shortened: "leave it as it is". So are ordinals that belong to a date, a century, or a name, such as "5th Avenue".
+
+`quotes` wants the straight marks of the keyboard, `'` (U+0027) and `"` (U+0022), in every language. It refuses `’`, `‘`, `´`, `“`, `”`, `„`, `«`, and `»`. The words between two such marks are exact and stay as they are, and so does all code in backticks. The backtick itself passes, since it marks code. `{ quotes: false }` lets typographic marks pass.
 
 A commit message is plain text, so it shows the marks of italics and bold as they are. The name of a button goes in quotation marks there: `fix: align "Send" button`.
 

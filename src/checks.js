@@ -491,6 +491,22 @@ export function britishProblem(text, options = {}) {
  */
 const CREDIT = String.raw`(?<=^|\n)\w+(?:-\w+)+: [^\n]*`;
 
+/** Finds text in typographic quotation marks: `“so”`, `„so“`, `„so”`, or `«so»`. */
+const QUOTATION = '„[^“”]*[“”]|“[^”]*”|«[^»]*»';
+
+/**
+ * Returns each place where one of the patterns finds something, as a start and an end.
+ *
+ * @param {string} text
+ * @param {string[]} sources
+ */
+const places = (text, sources) =>
+  sources.flatMap((source) =>
+    [...text.matchAll(new RegExp(source, 'gi'))].map(
+      (match) => /** @type {[number, number]} */ ([match.index, match.index + match[0].length]),
+    ),
+  );
+
 /**
  * Returns where a message has text that is exact and has to stay as it is: code in backticks, text
  * in quotation marks, web addresses, footers such as `Co-authored-by`, and what the option `ignore`
@@ -498,14 +514,16 @@ const CREDIT = String.raw`(?<=^|\n)\w+(?:-\w+)+: [^\n]*`;
  *
  * @param {string} text
  * @param {Pattern[]} [ignore]
+ * @param {boolean} [marks] `false` leaves out the typographic marks around a quotation, so that they
+ *   can be read themselves.
  * @returns {[number, number][]}
  */
-const exact = (text, ignore = []) =>
-  ['`[^`]*`', '"(?:[^"\\n]|\\n(?!\\n))*"', '“[^”]*”', LINK, CREDIT, ...(ignore.length > 0 ? [left(ignore)] : [])].flatMap((source) =>
-    [...text.matchAll(new RegExp(source, 'gi'))].map(
-      (match) => /** @type {[number, number]} */ ([match.index, match.index + match[0].length]),
-    ),
-  );
+const exact = (text, ignore = [], marks = true) => [
+  ...places(text, ['`[^`]*`', '"(?:[^"\\n]|\\n(?!\\n))*"', LINK, CREDIT, ...(ignore.length > 0 ? [left(ignore)] : [])]),
+  ...places(text, [QUOTATION]).map(
+    ([from, to]) => /** @type {[number, number]} */ (marks ? [from, to] : [from + 1, to - 1]),
+  ),
+];
 
 /**
  * Replaces each character of the exact text with an "x", so that no rule reads it and everything
@@ -530,6 +548,7 @@ const masked = (text, ignore = []) =>
  */
 export function styleProblem(text, options = {}) {
   const kept = exact(text, options.ignore);
+  const quoted = exact(text, options.ignore, false);
   const kinds = /** @type {import('../types/index.js').StyleKind[]} */ (Object.keys(defaults.STYLE));
 
   for (const kind of kinds.filter((kind) => options[kind] !== false)) {
@@ -542,14 +561,21 @@ export function styleProblem(text, options = {}) {
       const right = write(found, options);
 
       // A dash may touch code or a quotation. Everything else has to stand outside of them.
-      const inside = kept.some(([from, to]) =>
+      const inside = (kind === 'quotes' ? quoted : kept).some(([from, to]) =>
         kind === 'dashes'
           ? from <= match.index + match[0].indexOf('—') && match.index + match[0].indexOf('—') < to
           : from < end && match.index < to,
       );
 
       if (right !== found && !inside) {
-        return `write "${right}", not "${found}"`;
+        if (kind !== 'quotes') {
+          return `write "${right}", not "${found}"`;
+        }
+
+        // A mark alone is hard to find in the message, so the word around it is shown too.
+        const word = (text.slice(0, end).match(/\S+$/)?.[0] ?? '') + (text.slice(end).match(/^\S+/)?.[0] ?? '');
+
+        return `write ${right} (${right === "'" ? 'U+0027' : 'U+0022'}), not ${found}: ${word}`;
       }
     }
   }

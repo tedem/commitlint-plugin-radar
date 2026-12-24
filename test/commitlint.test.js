@@ -270,6 +270,7 @@ describe('the presets', () => {
       ['fix: close shop at 12:00 PM', 'writing-style'],
       ['fix: keep posts since Sept 2026', 'writing-style'],
       ['fix: close menu\n\nIt *never* closed, i.e. it stayed.', 'writing-style'],
+      ['fix: close “Send” menu', 'writing-style'],
       ['fix: read APP_ENV once', 'code-in-backticks'],
       ['fix: close menu\n\nCloses #12', 'issue-footer'],
       ['fix: close menu after click on small phones in admin', 'header-length'],
